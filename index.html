@@ -5,8 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Siber Kahraman Akademisi 🦸</title>
   <meta name="description" content="7-10 yaş çocuklar için eğlenceli, oyunlaştırılmış internet ve bilgi güvenliği eğitimi." />
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script>
+    // Beyaz sayfa yerine teşhis: bir hata olursa ekranda göster.
+    window.__sk_err = function (msg) {
+      var r = document.getElementById("root");
+      if (r) r.innerHTML =
+        '<div style="max-width:640px;margin:40px auto;padding:24px;font-family:sans-serif;' +
+        'background:#fff;border:2px solid #fecaca;border-radius:16px;color:#991b1b;line-height:1.5">' +
+        '<div style="font-size:40px">😕</div>' +
+        '<h2 style="margin:8px 0">Uygulama yüklenemedi</h2>' +
+        '<p>İnternet bağlantısı gerekiyor (React ve Tailwind dosyaları internetten yüklenir).</p>' +
+        '<p style="color:#64748b;font-size:13px;margin-top:12px">Teknik bilgi: ' + msg + '</p></div>';
+    };
+    window.addEventListener("error", function (e) {
+      if (window.__sk_loaded) return;
+      window.__sk_err((e && e.message) ? e.message : "Bilinmeyen hata");
+    });
+  </script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin
+          onerror="window.__sk_err('React yuklenemedi (unpkg engellenmis olabilir).')"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin
+          onerror="window.__sk_err('ReactDOM yuklenemedi (unpkg engellenmis olabilir).')"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html, body, #root { height: 100%; }
@@ -20,7 +39,14 @@
   </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div style="display:flex;height:100%;align-items:center;justify-content:center;font-family:sans-serif;color:#6366f1;font-size:22px;font-weight:700">
+      🦸 Yükleniyor…
+    </div>
+  </div>
+  <noscript>
+    <div style="padding:24px;font-family:sans-serif">Bu uygulama için tarayıcıda JavaScript açık olmalıdır.</div>
+  </noscript>
   <script>
 const {
   useState,
@@ -1302,8 +1328,18 @@ function App() {
     className: "max-w-2xl mx-auto px-4 py-6 md:py-10"
   }, content));
 }
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(/*#__PURE__*/React.createElement(App, null));
+try {
+  if (typeof React === "undefined" || typeof ReactDOM === "undefined") {
+    throw new Error("React kütüphaneleri yüklenemedi.");
+  }
+  var mount = document.getElementById("root");
+  mount.innerHTML = "";
+  var root = ReactDOM.createRoot(mount);
+  root.render(/*#__PURE__*/React.createElement(App, null));
+  window.__sk_loaded = true;
+} catch (e) {
+  if (window.__sk_err) window.__sk_err(e && e.message ? e.message : String(e));
+}
 </script>
 </body>
 </html>
