@@ -7,7 +7,6 @@
   <meta name="description" content="7-10 yaş çocuklar için eğlenceli, oyunlaştırılmış internet ve bilgi güvenliği eğitimi." />
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html, body, #root { height: 100%; }
@@ -22,8 +21,13 @@
 </head>
 <body>
   <div id="root"></div>
-  <script type="text/babel" data-presets="react">
-const { useState, useEffect, useMemo, useRef } = React;
+  <script>
+const {
+  useState,
+  useEffect,
+  useMemo,
+  useRef
+} = React;
 
 /* =========================================================================
    SİBER KAHRAMAN AKADEMİSİ
@@ -38,453 +42,562 @@ const STORAGE_KEY = "siber_kahraman_v1";
 
 // Her bölüm: id, başlık, emoji, renk, rozet, kısa giriş hikayesi, sorular[]
 // Her soru: prompt (senaryo), options[{label, correct}], explainCorrect, explainWrong
-const SECTIONS = [
-  {
-    id: "start",
-    title: "Siber Kahraman Başlangıcı",
-    emoji: "🚀",
-    color: "from-sky-400 to-indigo-500",
-    badge: { id: "badge_start", name: "İlk Adım Kahramanı", emoji: "🌟" },
-    intro:
-      "Merhaba kahraman! İnternet; oyun oynadığımız, video izlediğimiz, arkadaşlarla konuştuğumuz kocaman bir dijital dünya. " +
-      "Bu dünyada çoğu şey çok eğlenceli. Bazen de dikkatli olmamız gerekir. Doğru kuralları bilirsek hep güvende kalırız. " +
-      "Şüpheli bir şey görürsen büyüğünden yardım istemek çok akıllıca bir harekettir. Hadi başlayalım: Güvenli mi, dikkatli mi?",
-    questions: [
-      {
-        prompt: "Yeni bir oyun açtın ve sana 'adını, okulunu yaz' diyor. Ne yaparsın?",
-        options: [
-          { label: "Hemen hepsini yazarım", correct: false },
-          { label: "Önce büyüğüme sorarım", correct: true },
-        ],
-        explainCorrect: "Harika! Kişisel bilgileri yazmadan önce büyüğüne sormak en güvenli seçim.",
-        explainWrong: "Güzel deneme. Adın ve okulun kişisel bilgidir. Yazmadan önce büyüğüne sormak daha güvenli olur.",
-      },
-      {
-        prompt: "İnternette tanımadığın biri 'seninle arkadaş olalım, nerede oturuyorsun?' diyor.",
-        options: [
-          { label: "Adresimi söylerim", correct: false },
-          { label: "Söylemem, büyüğüme haber veririm", correct: true },
-        ],
-        explainCorrect: "Aferin! Tanımadığımız kişilere adres söylemeyiz, büyüğümüze haber veririz.",
-        explainWrong: "Dur bir düşünelim: Tanımadığımız kişilere ev adresimizi söylemeyiz. Büyüğüne haber vermek doğru olur.",
-      },
-      {
-        prompt: "Ekranda tuhaf, korkutucu bir şey gördün. En iyi davranış hangisi?",
-        options: [
-          { label: "Kimseye söylemem", correct: false },
-          { label: "Güvendiğim bir büyüğe söylerim", correct: true },
-        ],
-        explainCorrect: "Süper! Tuhaf bir şey görünce büyüğüne söylemek seni güçlü ve güvende yapar.",
-        explainWrong: "Sorun değil! Tuhaf bir şey görünce saklamak yerine büyüğüne söylemek en doğrusu.",
-      },
-    ],
+const SECTIONS = [{
+  id: "start",
+  title: "Siber Kahraman Başlangıcı",
+  emoji: "🚀",
+  color: "from-sky-400 to-indigo-500",
+  badge: {
+    id: "badge_start",
+    name: "İlk Adım Kahramanı",
+    emoji: "🌟"
   },
-  {
-    id: "passwords",
-    title: "Şifre Kalesi",
-    emoji: "🏰",
-    color: "from-amber-400 to-orange-500",
-    badge: { id: "badge_password", name: "Şifre Ustası", emoji: "🔐" },
-    intro:
-      "Şifre, kalemizin anahtarı gibidir! Kısa ve kolay şifreler zayıftır. İsmimiz, doğum tarihimiz ya da takım adımız " +
-      "şifrede olursa kolay tahmin edilir. Uzun ve karışık şifreler çok daha güçlüdür. Ve unutma: Şifremizi kimseyle paylaşmayız!",
-    questions: [
-      {
-        prompt: "Bu şifre güçlü mü, zayıf mı?  →  'ali123'",
-        options: [
-          { label: "Güçlü 💪", correct: false },
-          { label: "Zayıf 😟", correct: true },
-        ],
-        explainCorrect: "Doğru! Kısa ve isim içeren şifreler kolay tahmin edilir, zayıftır.",
-        explainWrong: "Burada dikkat: 'ali123' kısa ve isim içeriyor. Bu yüzden zayıf bir şifredir.",
-      },
-      {
-        prompt: "Bu şifre güçlü mü, zayıf mı?  →  '123456'",
-        options: [
-          { label: "Güçlü 💪", correct: false },
-          { label: "Zayıf 😟", correct: true },
-        ],
-        explainCorrect: "Aynen öyle! '123456' herkesin ilk denediği şifredir, çok zayıftır.",
-        explainWrong: "Güzel deneme. '123456' çok bilinen bir şifre, bu yüzden çok zayıftır.",
-      },
-      {
-        prompt: "Bu şifre güçlü mü, zayıf mı?  →  'KediMaviAyakkabi77!'",
-        options: [
-          { label: "Güçlü 💪", correct: true },
-          { label: "Zayıf 😟", correct: false },
-        ],
-        explainCorrect: "Süper! Uzun, karışık ve tahmini zor. İşte güçlü şifre böyle olur.",
-        explainWrong: "Aslında bu güçlü bir şifre! Uzun ve karışık olduğu için tahmin etmesi çok zordur.",
-      },
-      {
-        prompt: "Bu şifre güçlü mü, zayıf mı?  →  'zeynep2016'",
-        options: [
-          { label: "Güçlü 💪", correct: false },
-          { label: "Zayıf 😟", correct: true },
-        ],
-        explainCorrect: "Doğru! İsim ve doğum yılı içerdiği için kolay tahmin edilir, zayıftır.",
-        explainWrong: "Dikkat edelim: İsim ve yıl (zeynep2016) kolay tahmin edilir, bu yüzden zayıftır.",
-      },
-      {
-        prompt: "Arkadaşın 'şifreni bana söyler misin?' dedi. Ne yaparsın?",
-        options: [
-          { label: "Söylerim, o benim arkadaşım", correct: false },
-          { label: "Söylemem, şifre gizli kalır", correct: true },
-        ],
-        explainCorrect: "Harika! Şifre en yakın arkadaşımızla bile paylaşılmaz. Sadece bize aittir.",
-        explainWrong: "Şunu unutmayalım: Şifremizi kimseyle, en yakın arkadaşımızla bile paylaşmayız.",
-      },
-    ],
+  intro: "Merhaba kahraman! İnternet; oyun oynadığımız, video izlediğimiz, arkadaşlarla konuştuğumuz kocaman bir dijital dünya. " + "Bu dünyada çoğu şey çok eğlenceli. Bazen de dikkatli olmamız gerekir. Doğru kuralları bilirsek hep güvende kalırız. " + "Şüpheli bir şey görürsen büyüğünden yardım istemek çok akıllıca bir harekettir. Hadi başlayalım: Güvenli mi, dikkatli mi?",
+  questions: [{
+    prompt: "Yeni bir oyun açtın ve sana 'adını, okulunu yaz' diyor. Ne yaparsın?",
+    options: [{
+      label: "Hemen hepsini yazarım",
+      correct: false
+    }, {
+      label: "Önce büyüğüme sorarım",
+      correct: true
+    }],
+    explainCorrect: "Harika! Kişisel bilgileri yazmadan önce büyüğüne sormak en güvenli seçim.",
+    explainWrong: "Güzel deneme. Adın ve okulun kişisel bilgidir. Yazmadan önce büyüğüne sormak daha güvenli olur."
+  }, {
+    prompt: "İnternette tanımadığın biri 'seninle arkadaş olalım, nerede oturuyorsun?' diyor.",
+    options: [{
+      label: "Adresimi söylerim",
+      correct: false
+    }, {
+      label: "Söylemem, büyüğüme haber veririm",
+      correct: true
+    }],
+    explainCorrect: "Aferin! Tanımadığımız kişilere adres söylemeyiz, büyüğümüze haber veririz.",
+    explainWrong: "Dur bir düşünelim: Tanımadığımız kişilere ev adresimizi söylemeyiz. Büyüğüne haber vermek doğru olur."
+  }, {
+    prompt: "Ekranda tuhaf, korkutucu bir şey gördün. En iyi davranış hangisi?",
+    options: [{
+      label: "Kimseye söylemem",
+      correct: false
+    }, {
+      label: "Güvendiğim bir büyüğe söylerim",
+      correct: true
+    }],
+    explainCorrect: "Süper! Tuhaf bir şey görünce büyüğüne söylemek seni güçlü ve güvende yapar.",
+    explainWrong: "Sorun değil! Tuhaf bir şey görünce saklamak yerine büyüğüne söylemek en doğrusu."
+  }]
+}, {
+  id: "passwords",
+  title: "Şifre Kalesi",
+  emoji: "🏰",
+  color: "from-amber-400 to-orange-500",
+  badge: {
+    id: "badge_password",
+    name: "Şifre Ustası",
+    emoji: "🔐"
   },
-  {
-    id: "personal",
-    title: "Kişisel Bilgi Sandığı",
-    emoji: "🧰",
-    color: "from-emerald-400 to-teal-500",
-    badge: { id: "badge_personal", name: "Güvenli Paylaşım Kahramanı", emoji: "🛡️" },
-    intro:
-      "Bazı bilgiler özeldir, onlara 'kişisel bilgi' deriz. Bunları paylaşmadan önce büyüğümüze sormak en güvenli yoldur. " +
-      "Bazı şeyler ise genelde paylaşması daha rahattır. Emin değilsen kural basit: önce büyüğüme sorarım! Hadi kartları ayıralım.",
-    type: "sort", // özel sürükle/seç mini oyunu
-    sortQuestion: "Bu bilgi için ne yapmalıyız?",
-    options: [
-      { key: "ask", label: "Paylaşmadan önce büyüğüme sorarım", emoji: "🙋" },
-      { key: "ok", label: "Genelde paylaşması daha rahat", emoji: "😊" },
-    ],
-    cards: [
-      { text: "Ad soyad", emoji: "📛", answer: "ask" },
-      { text: "Ev adresi", emoji: "🏠", answer: "ask" },
-      { text: "Okul adı", emoji: "🏫", answer: "ask" },
-      { text: "Telefon numarası", emoji: "📞", answer: "ask" },
-      { text: "Şifre", emoji: "🔑", answer: "ask" },
-      { text: "Konum bilgisi", emoji: "📍", answer: "ask" },
-      { text: "Aile fotoğrafı", emoji: "👨‍👩‍👧", answer: "ask" },
-      { text: "Sevdiğin renk", emoji: "🎨", answer: "ok" },
-      { text: "Favori çizgi film", emoji: "📺", answer: "ok" },
-      { text: "Oyundaki takma ad", emoji: "🎮", answer: "ok" },
-    ],
-    explainAsk: "Bu kişisel bir bilgi. Paylaşmadan önce büyüğüne sormak en güvenlisi.",
-    explainOk: "Bu bilgiyi paylaşmak genelde daha rahattır. Yine de emin değilsen sorabilirsin!",
+  intro: "Şifre, kalemizin anahtarı gibidir! Kısa ve kolay şifreler zayıftır. İsmimiz, doğum tarihimiz ya da takım adımız " + "şifrede olursa kolay tahmin edilir. Uzun ve karışık şifreler çok daha güçlüdür. Ve unutma: Şifremizi kimseyle paylaşmayız!",
+  questions: [{
+    prompt: "Bu şifre güçlü mü, zayıf mı?  →  'ali123'",
+    options: [{
+      label: "Güçlü 💪",
+      correct: false
+    }, {
+      label: "Zayıf 😟",
+      correct: true
+    }],
+    explainCorrect: "Doğru! Kısa ve isim içeren şifreler kolay tahmin edilir, zayıftır.",
+    explainWrong: "Burada dikkat: 'ali123' kısa ve isim içeriyor. Bu yüzden zayıf bir şifredir."
+  }, {
+    prompt: "Bu şifre güçlü mü, zayıf mı?  →  '123456'",
+    options: [{
+      label: "Güçlü 💪",
+      correct: false
+    }, {
+      label: "Zayıf 😟",
+      correct: true
+    }],
+    explainCorrect: "Aynen öyle! '123456' herkesin ilk denediği şifredir, çok zayıftır.",
+    explainWrong: "Güzel deneme. '123456' çok bilinen bir şifre, bu yüzden çok zayıftır."
+  }, {
+    prompt: "Bu şifre güçlü mü, zayıf mı?  →  'KediMaviAyakkabi77!'",
+    options: [{
+      label: "Güçlü 💪",
+      correct: true
+    }, {
+      label: "Zayıf 😟",
+      correct: false
+    }],
+    explainCorrect: "Süper! Uzun, karışık ve tahmini zor. İşte güçlü şifre böyle olur.",
+    explainWrong: "Aslında bu güçlü bir şifre! Uzun ve karışık olduğu için tahmin etmesi çok zordur."
+  }, {
+    prompt: "Bu şifre güçlü mü, zayıf mı?  →  'zeynep2016'",
+    options: [{
+      label: "Güçlü 💪",
+      correct: false
+    }, {
+      label: "Zayıf 😟",
+      correct: true
+    }],
+    explainCorrect: "Doğru! İsim ve doğum yılı içerdiği için kolay tahmin edilir, zayıftır.",
+    explainWrong: "Dikkat edelim: İsim ve yıl (zeynep2016) kolay tahmin edilir, bu yüzden zayıftır."
+  }, {
+    prompt: "Arkadaşın 'şifreni bana söyler misin?' dedi. Ne yaparsın?",
+    options: [{
+      label: "Söylerim, o benim arkadaşım",
+      correct: false
+    }, {
+      label: "Söylemem, şifre gizli kalır",
+      correct: true
+    }],
+    explainCorrect: "Harika! Şifre en yakın arkadaşımızla bile paylaşılmaz. Sadece bize aittir.",
+    explainWrong: "Şunu unutmayalım: Şifremizi kimseyle, en yakın arkadaşımızla bile paylaşmayız."
+  }]
+}, {
+  id: "personal",
+  title: "Kişisel Bilgi Sandığı",
+  emoji: "🧰",
+  color: "from-emerald-400 to-teal-500",
+  badge: {
+    id: "badge_personal",
+    name: "Güvenli Paylaşım Kahramanı",
+    emoji: "🛡️"
   },
-  {
-    id: "messages",
-    title: "Sahte Mesaj Dedektifi",
-    emoji: "🕵️",
-    color: "from-fuchsia-400 to-pink-500",
-    badge: { id: "badge_message", name: "Mesaj Dedektifi", emoji: "🔎" },
-    intro:
-      "Bazı mesajlar çok güzel şeyler vaat eder ama aslında tuzaktır. 'Hemen tıkla, bedava kazandın!' gibi. " +
-      "Bir dedektif gibi bakalım: Mesaj bizden şifre, para ya da gizli bilgi istiyorsa şüphelenmek akıllıcadır. Hadi inceleyelim!",
-    questions: [
-      {
-        prompt: "Mesaj: 'Tebrikler! Bedava oyun kazandın, hemen tıkla!' 🎁",
-        options: [
-          { label: "Güvenli görünüyor", correct: false },
-          { label: "Şüpheli, büyüğüme sorarım", correct: true },
-        ],
-        explainCorrect: "Dedektif gibisin! 'Bedava kazandın, hemen tıkla' çoğu zaman tuzaktır.",
-        explainWrong: "Dikkat: 'Bedava kazandın, hemen tıkla' mesajları genelde tuzaktır. Büyüğüne sor.",
-      },
-      {
-        prompt: "Mesaj: 'Şifreni yazarsan sana oyunda elmas vereceğiz.' 💎",
-        options: [
-          { label: "Güvenli görünüyor", correct: false },
-          { label: "Şüpheli, büyüğüme sorarım", correct: true },
-        ],
-        explainCorrect: "Süper! Kimse senden şifreni istememeli. Bu kesinlikle şüpheli.",
-        explainWrong: "Unutma: Şifreni isteyen her mesaj şüphelidir. Şifre kimseyle paylaşılmaz.",
-      },
-      {
-        prompt: "Mesaj: 'Annenin banka kart numarasını bana gönder.' 💳",
-        options: [
-          { label: "Güvenli görünüyor", correct: false },
-          { label: "Şüpheli, büyüğüme sorarım", correct: true },
-        ],
-        explainCorrect: "Aferin! Kart numarası çok özeldir, kimseye gönderilmez. Büyüğüne haber ver.",
-        explainWrong: "Dur bakalım: Kart bilgisi istemek çok şüphelidir. Hemen büyüğüne söyle.",
-      },
-      {
-        prompt: "Mesaj: Arkadaşın gibi görünen biri senden fotoğrafını istiyor. 📸",
-        options: [
-          { label: "Hemen gönderirim", correct: false },
-          { label: "Şüpheli, büyüğüme sorarım", correct: true },
-        ],
-        explainCorrect: "Harika düşünce! Gerçekten arkadaşın mı emin olamayız. Önce büyüğüne sor.",
-        explainWrong: "Düşünelim: O kişi gerçekten arkadaşın olmayabilir. Fotoğraf göndermeden önce büyüğüne sor.",
-      },
-    ],
+  intro: "Bazı bilgiler özeldir, onlara 'kişisel bilgi' deriz. Bunları paylaşmadan önce büyüğümüze sormak en güvenli yoldur. " + "Bazı şeyler ise genelde paylaşması daha rahattır. Emin değilsen kural basit: önce büyüğüme sorarım! Hadi kartları ayıralım.",
+  type: "sort",
+  // özel sürükle/seç mini oyunu
+  sortQuestion: "Bu bilgi için ne yapmalıyız?",
+  options: [{
+    key: "ask",
+    label: "Paylaşmadan önce büyüğüme sorarım",
+    emoji: "🙋"
+  }, {
+    key: "ok",
+    label: "Genelde paylaşması daha rahat",
+    emoji: "😊"
+  }],
+  cards: [{
+    text: "Ad soyad",
+    emoji: "📛",
+    answer: "ask"
+  }, {
+    text: "Ev adresi",
+    emoji: "🏠",
+    answer: "ask"
+  }, {
+    text: "Okul adı",
+    emoji: "🏫",
+    answer: "ask"
+  }, {
+    text: "Telefon numarası",
+    emoji: "📞",
+    answer: "ask"
+  }, {
+    text: "Şifre",
+    emoji: "🔑",
+    answer: "ask"
+  }, {
+    text: "Konum bilgisi",
+    emoji: "📍",
+    answer: "ask"
+  }, {
+    text: "Aile fotoğrafı",
+    emoji: "👨‍👩‍👧",
+    answer: "ask"
+  }, {
+    text: "Sevdiğin renk",
+    emoji: "🎨",
+    answer: "ok"
+  }, {
+    text: "Favori çizgi film",
+    emoji: "📺",
+    answer: "ok"
+  }, {
+    text: "Oyundaki takma ad",
+    emoji: "🎮",
+    answer: "ok"
+  }],
+  explainAsk: "Bu kişisel bir bilgi. Paylaşmadan önce büyüğüne sormak en güvenlisi.",
+  explainOk: "Bu bilgiyi paylaşmak genelde daha rahattır. Yine de emin değilsen sorabilirsin!"
+}, {
+  id: "messages",
+  title: "Sahte Mesaj Dedektifi",
+  emoji: "🕵️",
+  color: "from-fuchsia-400 to-pink-500",
+  badge: {
+    id: "badge_message",
+    name: "Mesaj Dedektifi",
+    emoji: "🔎"
   },
-  {
-    id: "links",
-    title: "Link Labirenti",
-    emoji: "🔗",
-    color: "from-violet-400 to-purple-600",
-    badge: { id: "badge_link", name: "Link Dedektifi", emoji: "🧭" },
-    intro:
-      "Bağlantılar (linkler) bizi bir sayfaya götüren yollardır. Bazı linkler tanıdık ve düzgün yazılır. " +
-      "Bazıları ise garip yazılır ya da 'bedava hediye' gibi sözler verir. Garip görünen linke tıklamadan önce büyüğüne sormak en iyisi. Hadi garip olanı bulalım!",
-    questions: [
-      {
-        prompt: "Hangisi garip / şüpheli görünüyor?",
-        options: [
-          { label: "oyunlar.com", correct: false },
-          { label: "oyunlar-bedava-hediye.xyz", correct: true },
-        ],
-        explainCorrect: "Yakaladın! 'bedava-hediye' ve garip uzantı şüphe uyandırır.",
-        explainWrong: "Bak: 'oyunlar-bedava-hediye.xyz' içindeki 'bedava-hediye' sözü tuzak işareti olabilir.",
-      },
-      {
-        prompt: "Hangisi gerçek videolar sitesi gibi yazılmış?",
-        options: [
-          { label: "youtube.com", correct: true },
-          { label: "y0utube.com (sıfır ile)", correct: false },
-        ],
-        explainCorrect: "Keskin gözler! Gerçeği 'youtube.com'. Diğeri 'o' yerine sıfır kullanıp kandırmaya çalışıyor.",
-        explainWrong: "Dikkatli bak: 'y0utube.com' içinde 'o' yerine sıfır var. Bu bir kandırma yöntemidir. Doğru olan 'youtube.com'.",
-      },
-      {
-        prompt: "Bir link sana 'tıkla, hemen 1000 elmas kazan!' diyor.",
-        options: [
-          { label: "Hemen tıklarım", correct: false },
-          { label: "Tıklamam, büyüğüme sorarım", correct: true },
-        ],
-        explainCorrect: "Süper! Çok güzel vaatler veren linkler genelde tuzaktır.",
-        explainWrong: "Şunu hatırla: '1000 elmas' gibi vaatler tuzaktır. Tıklamadan önce büyüğüne sor.",
-      },
-    ],
+  intro: "Bazı mesajlar çok güzel şeyler vaat eder ama aslında tuzaktır. 'Hemen tıkla, bedava kazandın!' gibi. " + "Bir dedektif gibi bakalım: Mesaj bizden şifre, para ya da gizli bilgi istiyorsa şüphelenmek akıllıcadır. Hadi inceleyelim!",
+  questions: [{
+    prompt: "Mesaj: 'Tebrikler! Bedava oyun kazandın, hemen tıkla!' 🎁",
+    options: [{
+      label: "Güvenli görünüyor",
+      correct: false
+    }, {
+      label: "Şüpheli, büyüğüme sorarım",
+      correct: true
+    }],
+    explainCorrect: "Dedektif gibisin! 'Bedava kazandın, hemen tıkla' çoğu zaman tuzaktır.",
+    explainWrong: "Dikkat: 'Bedava kazandın, hemen tıkla' mesajları genelde tuzaktır. Büyüğüne sor."
+  }, {
+    prompt: "Mesaj: 'Şifreni yazarsan sana oyunda elmas vereceğiz.' 💎",
+    options: [{
+      label: "Güvenli görünüyor",
+      correct: false
+    }, {
+      label: "Şüpheli, büyüğüme sorarım",
+      correct: true
+    }],
+    explainCorrect: "Süper! Kimse senden şifreni istememeli. Bu kesinlikle şüpheli.",
+    explainWrong: "Unutma: Şifreni isteyen her mesaj şüphelidir. Şifre kimseyle paylaşılmaz."
+  }, {
+    prompt: "Mesaj: 'Annenin banka kart numarasını bana gönder.' 💳",
+    options: [{
+      label: "Güvenli görünüyor",
+      correct: false
+    }, {
+      label: "Şüpheli, büyüğüme sorarım",
+      correct: true
+    }],
+    explainCorrect: "Aferin! Kart numarası çok özeldir, kimseye gönderilmez. Büyüğüne haber ver.",
+    explainWrong: "Dur bakalım: Kart bilgisi istemek çok şüphelidir. Hemen büyüğüne söyle."
+  }, {
+    prompt: "Mesaj: Arkadaşın gibi görünen biri senden fotoğrafını istiyor. 📸",
+    options: [{
+      label: "Hemen gönderirim",
+      correct: false
+    }, {
+      label: "Şüpheli, büyüğüme sorarım",
+      correct: true
+    }],
+    explainCorrect: "Harika düşünce! Gerçekten arkadaşın mı emin olamayız. Önce büyüğüne sor.",
+    explainWrong: "Düşünelim: O kişi gerçekten arkadaşın olmayabilir. Fotoğraf göndermeden önce büyüğüne sor."
+  }]
+}, {
+  id: "links",
+  title: "Link Labirenti",
+  emoji: "🔗",
+  color: "from-violet-400 to-purple-600",
+  badge: {
+    id: "badge_link",
+    name: "Link Dedektifi",
+    emoji: "🧭"
   },
-  {
-    id: "permissions",
-    title: "Uygulama İzinleri",
-    emoji: "🎛️",
-    color: "from-cyan-400 to-blue-500",
-    badge: { id: "badge_permission", name: "İzin Kontrolcüsü", emoji: "✅" },
-    intro:
-      "Uygulamalar bazen kamera, mikrofon ya da konum izni ister. Eğer izin uygulamanın işine uyuyorsa mantıklıdır. " +
-      "Ama bir oyun nedensiz yere konumunu ya da mikrofonunu istiyorsa önce büyüğüne sormak akıllıcadır. Hadi karar verelim!",
-    questions: [
-      {
-        prompt: "Görüntülü konuşma uygulaması KAMERA izni istiyor. 📷",
-        options: [
-          { label: "Mantıklı", correct: true },
-          { label: "Önce büyüğüme sorarım", correct: false },
-        ],
-        explainCorrect: "Doğru! Görüntülü konuşma için kamera gereklidir, bu mantıklı.",
-        explainWrong: "Aslında bu mantıklı: Görüntülü konuşmak için kamera gerekir. Yine de sorman da güzel!",
-      },
-      {
-        prompt: "Basit bir boyama oyunu MİKROFON izni istiyor. 🎨🎤",
-        options: [
-          { label: "Mantıklı", correct: false },
-          { label: "Önce büyüğüme sorarım", correct: true },
-        ],
-        explainCorrect: "Aferin! Boyama oyununun mikrofona ihtiyacı yok, bu yüzden sormak doğru.",
-        explainWrong: "Düşünelim: Boyama oyunu neden mikrofon istesin? Bu garip, büyüğüne sor.",
-      },
-      {
-        prompt: "Harita uygulaması KONUM izni istiyor. 🗺️📍",
-        options: [
-          { label: "Mantıklı", correct: true },
-          { label: "Önce büyüğüme sorarım", correct: false },
-        ],
-        explainCorrect: "Doğru! Harita yol göstermek için konumu kullanır, bu mantıklı.",
-        explainWrong: "Aslında mantıklı: Harita yol göstermek için konumu kullanır. Sorman yine de güzel!",
-      },
-      {
-        prompt: "Bir fener (el feneri) uygulaması KONUM izni istiyor. 🔦📍",
-        options: [
-          { label: "Mantıklı", correct: false },
-          { label: "Önce büyüğüme sorarım", correct: true },
-        ],
-        explainCorrect: "Süper! Fenerin konuma ihtiyacı yok. Garip izinlerde büyüğüne sormak doğru.",
-        explainWrong: "Dikkat: Fener uygulamasının konuma ihtiyacı yok. Bu garip, büyüğüne sor.",
-      },
-    ],
+  intro: "Bağlantılar (linkler) bizi bir sayfaya götüren yollardır. Bazı linkler tanıdık ve düzgün yazılır. " + "Bazıları ise garip yazılır ya da 'bedava hediye' gibi sözler verir. Garip görünen linke tıklamadan önce büyüğüne sormak en iyisi. Hadi garip olanı bulalım!",
+  questions: [{
+    prompt: "Hangisi garip / şüpheli görünüyor?",
+    options: [{
+      label: "oyunlar.com",
+      correct: false
+    }, {
+      label: "oyunlar-bedava-hediye.xyz",
+      correct: true
+    }],
+    explainCorrect: "Yakaladın! 'bedava-hediye' ve garip uzantı şüphe uyandırır.",
+    explainWrong: "Bak: 'oyunlar-bedava-hediye.xyz' içindeki 'bedava-hediye' sözü tuzak işareti olabilir."
+  }, {
+    prompt: "Hangisi gerçek videolar sitesi gibi yazılmış?",
+    options: [{
+      label: "youtube.com",
+      correct: true
+    }, {
+      label: "y0utube.com (sıfır ile)",
+      correct: false
+    }],
+    explainCorrect: "Keskin gözler! Gerçeği 'youtube.com'. Diğeri 'o' yerine sıfır kullanıp kandırmaya çalışıyor.",
+    explainWrong: "Dikkatli bak: 'y0utube.com' içinde 'o' yerine sıfır var. Bu bir kandırma yöntemidir. Doğru olan 'youtube.com'."
+  }, {
+    prompt: "Bir link sana 'tıkla, hemen 1000 elmas kazan!' diyor.",
+    options: [{
+      label: "Hemen tıklarım",
+      correct: false
+    }, {
+      label: "Tıklamam, büyüğüme sorarım",
+      correct: true
+    }],
+    explainCorrect: "Süper! Çok güzel vaatler veren linkler genelde tuzaktır.",
+    explainWrong: "Şunu hatırla: '1000 elmas' gibi vaatler tuzaktır. Tıklamadan önce büyüğüne sor."
+  }]
+}, {
+  id: "permissions",
+  title: "Uygulama İzinleri",
+  emoji: "🎛️",
+  color: "from-cyan-400 to-blue-500",
+  badge: {
+    id: "badge_permission",
+    name: "İzin Kontrolcüsü",
+    emoji: "✅"
   },
-  {
-    id: "bullying",
-    title: "Siber Zorbalık Kalkanı",
-    emoji: "🛡️",
-    color: "from-rose-400 to-red-500",
-    badge: { id: "badge_bully", name: "Kalkan Kahramanı", emoji: "💗" },
-    intro:
-      "Bazen biri internette kötü söz söyleyebilir, alay edebilir ya da dışlayabilir. Bunu yaşarsan şunu bil: Bu senin suçun değil. " +
-      "Kalkanımızın adımları: 1) Dur, hemen cevap verme. 2) Mesajı sakla. 3) Güvendiğin bir büyüğe söyle. 4) Gerekirse engelle ve bildir. Hadi pratik yapalım!",
-    questions: [
-      {
-        prompt: "Bir oyun sohbetinde biri sana kötü sözler yazıyor. İlk ne yaparsın?",
-        options: [
-          { label: "Ona daha kötü cevap yazarım", correct: false },
-          { label: "Dururum ve hemen cevap vermem", correct: true },
-        ],
-        explainCorrect: "Harika! Önce durmak ve sakin kalmak en güçlü ilk adımdır.",
-        explainWrong: "Düşünelim: Kötü cevap durumu büyütür. En iyisi durmak ve hemen cevap vermemek.",
-      },
-      {
-        prompt: "Kötü mesajları gördün. Sonra ne yapmak iyi olur?",
-        options: [
-          { label: "Hemen silerim, unuturum", correct: false },
-          { label: "Ekran görüntüsü alır / saklarım", correct: true },
-        ],
-        explainCorrect: "Süper! Mesajı saklamak, büyüğüne durumu anlatmana yardım eder.",
-        explainWrong: "İpucu: Silmek yerine saklamak iyi olur. Böylece büyüğüne durumu gösterebilirsin.",
-      },
-      {
-        prompt: "Bu durumu kiminle paylaşmak en doğrusu?",
-        options: [
-          { label: "Kimseyle, kendim hallederim", correct: false },
-          { label: "Güvendiğim bir büyüğe söylerim", correct: true },
-        ],
-        explainCorrect: "Aferin! Güvendiğin bir büyüğe söylemek seni yalnız bırakmaz, güçlendirir.",
-        explainWrong: "Unutma: Bunu tek başına taşımak zorunda değilsin. Güvendiğin bir büyüğe söyle.",
-      },
-      {
-        prompt: "Kötü davranan kişi devam ediyor. Ne yapabilirsin?",
-        options: [
-          { label: "Hiçbir şey yapamam", correct: false },
-          { label: "Engelle ve bildir butonunu kullanırım", correct: true },
-        ],
-        explainCorrect: "Harika! Engelle ve bildir özellikleri tam bu durumlar için vardır.",
-        explainWrong: "İpucu: Çoğu uygulamada 'engelle' ve 'bildir' vardır. Büyüğünle birlikte kullanabilirsin.",
-      },
-    ],
+  intro: "Uygulamalar bazen kamera, mikrofon ya da konum izni ister. Eğer izin uygulamanın işine uyuyorsa mantıklıdır. " + "Ama bir oyun nedensiz yere konumunu ya da mikrofonunu istiyorsa önce büyüğüne sormak akıllıcadır. Hadi karar verelim!",
+  questions: [{
+    prompt: "Görüntülü konuşma uygulaması KAMERA izni istiyor. 📷",
+    options: [{
+      label: "Mantıklı",
+      correct: true
+    }, {
+      label: "Önce büyüğüme sorarım",
+      correct: false
+    }],
+    explainCorrect: "Doğru! Görüntülü konuşma için kamera gereklidir, bu mantıklı.",
+    explainWrong: "Aslında bu mantıklı: Görüntülü konuşmak için kamera gerekir. Yine de sorman da güzel!"
+  }, {
+    prompt: "Basit bir boyama oyunu MİKROFON izni istiyor. 🎨🎤",
+    options: [{
+      label: "Mantıklı",
+      correct: false
+    }, {
+      label: "Önce büyüğüme sorarım",
+      correct: true
+    }],
+    explainCorrect: "Aferin! Boyama oyununun mikrofona ihtiyacı yok, bu yüzden sormak doğru.",
+    explainWrong: "Düşünelim: Boyama oyunu neden mikrofon istesin? Bu garip, büyüğüne sor."
+  }, {
+    prompt: "Harita uygulaması KONUM izni istiyor. 🗺️📍",
+    options: [{
+      label: "Mantıklı",
+      correct: true
+    }, {
+      label: "Önce büyüğüme sorarım",
+      correct: false
+    }],
+    explainCorrect: "Doğru! Harita yol göstermek için konumu kullanır, bu mantıklı.",
+    explainWrong: "Aslında mantıklı: Harita yol göstermek için konumu kullanır. Sorman yine de güzel!"
+  }, {
+    prompt: "Bir fener (el feneri) uygulaması KONUM izni istiyor. 🔦📍",
+    options: [{
+      label: "Mantıklı",
+      correct: false
+    }, {
+      label: "Önce büyüğüme sorarım",
+      correct: true
+    }],
+    explainCorrect: "Süper! Fenerin konuma ihtiyacı yok. Garip izinlerde büyüğüne sormak doğru.",
+    explainWrong: "Dikkat: Fener uygulamasının konuma ihtiyacı yok. Bu garip, büyüğüne sor."
+  }]
+}, {
+  id: "bullying",
+  title: "Siber Zorbalık Kalkanı",
+  emoji: "🛡️",
+  color: "from-rose-400 to-red-500",
+  badge: {
+    id: "badge_bully",
+    name: "Kalkan Kahramanı",
+    emoji: "💗"
   },
-  {
-    id: "truth",
-    title: "Bilgi Doğruluk Dedektifi",
-    emoji: "🔬",
-    color: "from-lime-400 to-green-600",
-    badge: { id: "badge_truth", name: "Bilgi Dedektifi", emoji: "🧠" },
-    intro:
-      "İnternette gördüğümüz her şey gerçek olmayabilir. Bazı bilgiler şaka, bazıları yanlış olabilir. " +
-      "Bir bilgi çok şaşırtıcıysa, kontrol etmek ve büyüğüne sormak çok iyi bir fikirdir. Hadi gerçeği arayalım!",
-    questions: [
-      {
-        prompt: "İnternette okudun: 'Ay aslında peynirden yapılmıştır.' 🧀🌙",
-        options: [
-          { label: "Gerçek olabilir", correct: false },
-          { label: "Kontrol etmek gerekir", correct: true },
-        ],
-        explainCorrect: "Doğru! Bu komik bir efsane. Şaşırtıcı bilgileri kontrol etmek akıllıcadır.",
-        explainWrong: "Aslında bu bir efsane! Ay peynirden değildir. Şaşırtıcı bilgileri kontrol etmek gerekir.",
-      },
-      {
-        prompt: "Çok şaşırtıcı bir video gördün ve gerçek mi emin değilsin.",
-        options: [
-          { label: "Kesin gerçektir, paylaşırım", correct: false },
-          { label: "Büyüğüme sorar, kontrol ederim", correct: true },
-        ],
-        explainCorrect: "Süper! Her video gerçek olmayabilir. Kontrol etmek en doğrusu.",
-        explainWrong: "Hatırla: Videolar her zaman gerçek olmayabilir. Önce kontrol et ve büyüğüne sor.",
-      },
-      {
-        prompt: "Bir haber 'çok şaşırtıcı bir şey oldu!' diyor ama emin değilsin.",
-        options: [
-          { label: "Hemen herkese yayarım", correct: false },
-          { label: "Doğru mu diye büyüğüme sorarım", correct: true },
-        ],
-        explainCorrect: "Aferin! Şaşırtıcı haberleri yaymadan önce doğruluğunu sormak çok akıllıca.",
-        explainWrong: "İpucu: Şaşırtıcı haberler her zaman doğru değildir. Yaymadan önce büyüğüne sor.",
-      },
-    ],
+  intro: "Bazen biri internette kötü söz söyleyebilir, alay edebilir ya da dışlayabilir. Bunu yaşarsan şunu bil: Bu senin suçun değil. " + "Kalkanımızın adımları: 1) Dur, hemen cevap verme. 2) Mesajı sakla. 3) Güvendiğin bir büyüğe söyle. 4) Gerekirse engelle ve bildir. Hadi pratik yapalım!",
+  questions: [{
+    prompt: "Bir oyun sohbetinde biri sana kötü sözler yazıyor. İlk ne yaparsın?",
+    options: [{
+      label: "Ona daha kötü cevap yazarım",
+      correct: false
+    }, {
+      label: "Dururum ve hemen cevap vermem",
+      correct: true
+    }],
+    explainCorrect: "Harika! Önce durmak ve sakin kalmak en güçlü ilk adımdır.",
+    explainWrong: "Düşünelim: Kötü cevap durumu büyütür. En iyisi durmak ve hemen cevap vermemek."
+  }, {
+    prompt: "Kötü mesajları gördün. Sonra ne yapmak iyi olur?",
+    options: [{
+      label: "Hemen silerim, unuturum",
+      correct: false
+    }, {
+      label: "Ekran görüntüsü alır / saklarım",
+      correct: true
+    }],
+    explainCorrect: "Süper! Mesajı saklamak, büyüğüne durumu anlatmana yardım eder.",
+    explainWrong: "İpucu: Silmek yerine saklamak iyi olur. Böylece büyüğüne durumu gösterebilirsin."
+  }, {
+    prompt: "Bu durumu kiminle paylaşmak en doğrusu?",
+    options: [{
+      label: "Kimseyle, kendim hallederim",
+      correct: false
+    }, {
+      label: "Güvendiğim bir büyüğe söylerim",
+      correct: true
+    }],
+    explainCorrect: "Aferin! Güvendiğin bir büyüğe söylemek seni yalnız bırakmaz, güçlendirir.",
+    explainWrong: "Unutma: Bunu tek başına taşımak zorunda değilsin. Güvendiğin bir büyüğe söyle."
+  }, {
+    prompt: "Kötü davranan kişi devam ediyor. Ne yapabilirsin?",
+    options: [{
+      label: "Hiçbir şey yapamam",
+      correct: false
+    }, {
+      label: "Engelle ve bildir butonunu kullanırım",
+      correct: true
+    }],
+    explainCorrect: "Harika! Engelle ve bildir özellikleri tam bu durumlar için vardır.",
+    explainWrong: "İpucu: Çoğu uygulamada 'engelle' ve 'bildir' vardır. Büyüğünle birlikte kullanabilirsin."
+  }]
+}, {
+  id: "truth",
+  title: "Bilgi Doğruluk Dedektifi",
+  emoji: "🔬",
+  color: "from-lime-400 to-green-600",
+  badge: {
+    id: "badge_truth",
+    name: "Bilgi Dedektifi",
+    emoji: "🧠"
   },
-];
+  intro: "İnternette gördüğümüz her şey gerçek olmayabilir. Bazı bilgiler şaka, bazıları yanlış olabilir. " + "Bir bilgi çok şaşırtıcıysa, kontrol etmek ve büyüğüne sormak çok iyi bir fikirdir. Hadi gerçeği arayalım!",
+  questions: [{
+    prompt: "İnternette okudun: 'Ay aslında peynirden yapılmıştır.' 🧀🌙",
+    options: [{
+      label: "Gerçek olabilir",
+      correct: false
+    }, {
+      label: "Kontrol etmek gerekir",
+      correct: true
+    }],
+    explainCorrect: "Doğru! Bu komik bir efsane. Şaşırtıcı bilgileri kontrol etmek akıllıcadır.",
+    explainWrong: "Aslında bu bir efsane! Ay peynirden değildir. Şaşırtıcı bilgileri kontrol etmek gerekir."
+  }, {
+    prompt: "Çok şaşırtıcı bir video gördün ve gerçek mi emin değilsin.",
+    options: [{
+      label: "Kesin gerçektir, paylaşırım",
+      correct: false
+    }, {
+      label: "Büyüğüme sorar, kontrol ederim",
+      correct: true
+    }],
+    explainCorrect: "Süper! Her video gerçek olmayabilir. Kontrol etmek en doğrusu.",
+    explainWrong: "Hatırla: Videolar her zaman gerçek olmayabilir. Önce kontrol et ve büyüğüne sor."
+  }, {
+    prompt: "Bir haber 'çok şaşırtıcı bir şey oldu!' diyor ama emin değilsin.",
+    options: [{
+      label: "Hemen herkese yayarım",
+      correct: false
+    }, {
+      label: "Doğru mu diye büyüğüme sorarım",
+      correct: true
+    }],
+    explainCorrect: "Aferin! Şaşırtıcı haberleri yaymadan önce doğruluğunu sormak çok akıllıca.",
+    explainWrong: "İpucu: Şaşırtıcı haberler her zaman doğru değildir. Yaymadan önce büyüğüne sor."
+  }]
+}];
 
 // FINAL: tüm bölümlerden derlenmiş 10 soruluk görev
-const FINAL_QUESTIONS = [
-  {
-    prompt: "En güçlü şifre hangisi?",
-    options: [
-      { label: "1234", correct: false },
-      { label: "MaviFilÇorap58!", correct: true },
-      { label: "adim2017", correct: false },
-    ],
-    explainCorrect: "Doğru! Uzun ve karışık şifreler en güçlüsüdür.",
-    explainWrong: "Hatırla: Uzun ve karışık olan 'MaviFilÇorap58!' en güçlü olanıdır.",
-  },
-  {
-    prompt: "Şifreni kiminle paylaşırsın?",
-    options: [
-      { label: "En yakın arkadaşımla", correct: false },
-      { label: "Hiç kimseyle", correct: true },
-    ],
-    explainCorrect: "Süper! Şifre kimseyle paylaşılmaz.",
-    explainWrong: "Unutma: Şifre kimseyle, en yakın arkadaşınla bile paylaşılmaz.",
-  },
-  {
-    prompt: "Hangisi kişisel bilgidir?",
-    options: [
-      { label: "Sevdiğin renk", correct: false },
-      { label: "Ev adresin", correct: true },
-      { label: "Favori çizgi filmin", correct: false },
-    ],
-    explainCorrect: "Doğru! Ev adresi kişisel bir bilgidir.",
-    explainWrong: "Hatırla: Ev adresin kişisel bilgidir, paylaşmadan önce büyüğüne sor.",
-  },
-  {
-    prompt: "Mesaj: 'Şifreni yaz, sana elmas verelim!' Ne yaparsın?",
-    options: [
-      { label: "Şifremi yazarım", correct: false },
-      { label: "Şüpheli, büyüğüme sorarım", correct: true },
-    ],
-    explainCorrect: "Aferin! Şifre isteyen mesaj her zaman şüphelidir.",
-    explainWrong: "Dikkat: Şifre isteyen mesajlar tuzaktır. Büyüğüne sor.",
-  },
-  {
-    prompt: "Hangi link daha şüpheli görünüyor?",
-    options: [
-      { label: "okulum.com", correct: false },
-      { label: "bedava-elmas-hediye.xyz", correct: true },
-    ],
-    explainCorrect: "Yakaladın! 'bedava-hediye' sözleri tuzak işaretidir.",
-    explainWrong: "Bak: 'bedava-elmas-hediye.xyz' tuzak işaretleri taşıyor.",
-  },
-  {
-    prompt: "Boyama oyunu mikrofon izni istiyor. Ne yaparsın?",
-    options: [
-      { label: "Mantıklı, izin veririm", correct: false },
-      { label: "Garip, büyüğüme sorarım", correct: true },
-    ],
-    explainCorrect: "Süper! Boyama oyununun mikrofona ihtiyacı yok.",
-    explainWrong: "Düşün: Boyama oyunu neden mikrofon istesin? Büyüğüne sor.",
-  },
-  {
-    prompt: "Biri oyunda sana kötü sözler yazıyor. İlk adım?",
-    options: [
-      { label: "Daha kötü cevap yazarım", correct: false },
-      { label: "Dururum ve büyüğüme söylerim", correct: true },
-    ],
-    explainCorrect: "Harika! Durmak ve büyüğüne söylemek en güçlü adımdır.",
-    explainWrong: "Hatırla: Önce dur, sakin kal ve güvendiğin büyüğe söyle. Bu senin suçun değil.",
-  },
-  {
-    prompt: "Kötü mesajları ne yaparsın?",
-    options: [
-      { label: "Hemen silerim", correct: false },
-      { label: "Saklarım / ekran görüntüsü alırım", correct: true },
-    ],
-    explainCorrect: "Doğru! Saklamak büyüğüne anlatmana yardım eder.",
-    explainWrong: "İpucu: Silmek yerine saklamak iyi olur, böylece büyüğüne gösterebilirsin.",
-  },
-  {
-    prompt: "'Ay peynirden yapılmıştır' bilgisini gördün.",
-    options: [
-      { label: "Gerçektir", correct: false },
-      { label: "Kontrol etmek gerekir", correct: true },
-    ],
-    explainCorrect: "Süper! Şaşırtıcı bilgileri her zaman kontrol ederiz.",
-    explainWrong: "Bu bir efsane! Şaşırtıcı bilgileri kontrol etmek gerekir.",
-  },
-  {
-    prompt: "İnternette tuhaf bir şey gördün. En iyisi?",
-    options: [
-      { label: "Saklarım, kimseye söylemem", correct: false },
-      { label: "Güvendiğim bir büyüğe söylerim", correct: true },
-    ],
-    explainCorrect: "Aferin kahraman! Büyüğüne söylemek seni güçlü ve güvende yapar.",
-    explainWrong: "Unutma: Tuhaf bir şey görünce büyüğüne söylemek en doğrusu.",
-  },
-];
+const FINAL_QUESTIONS = [{
+  prompt: "En güçlü şifre hangisi?",
+  options: [{
+    label: "1234",
+    correct: false
+  }, {
+    label: "MaviFilÇorap58!",
+    correct: true
+  }, {
+    label: "adim2017",
+    correct: false
+  }],
+  explainCorrect: "Doğru! Uzun ve karışık şifreler en güçlüsüdür.",
+  explainWrong: "Hatırla: Uzun ve karışık olan 'MaviFilÇorap58!' en güçlü olanıdır."
+}, {
+  prompt: "Şifreni kiminle paylaşırsın?",
+  options: [{
+    label: "En yakın arkadaşımla",
+    correct: false
+  }, {
+    label: "Hiç kimseyle",
+    correct: true
+  }],
+  explainCorrect: "Süper! Şifre kimseyle paylaşılmaz.",
+  explainWrong: "Unutma: Şifre kimseyle, en yakın arkadaşınla bile paylaşılmaz."
+}, {
+  prompt: "Hangisi kişisel bilgidir?",
+  options: [{
+    label: "Sevdiğin renk",
+    correct: false
+  }, {
+    label: "Ev adresin",
+    correct: true
+  }, {
+    label: "Favori çizgi filmin",
+    correct: false
+  }],
+  explainCorrect: "Doğru! Ev adresi kişisel bir bilgidir.",
+  explainWrong: "Hatırla: Ev adresin kişisel bilgidir, paylaşmadan önce büyüğüne sor."
+}, {
+  prompt: "Mesaj: 'Şifreni yaz, sana elmas verelim!' Ne yaparsın?",
+  options: [{
+    label: "Şifremi yazarım",
+    correct: false
+  }, {
+    label: "Şüpheli, büyüğüme sorarım",
+    correct: true
+  }],
+  explainCorrect: "Aferin! Şifre isteyen mesaj her zaman şüphelidir.",
+  explainWrong: "Dikkat: Şifre isteyen mesajlar tuzaktır. Büyüğüne sor."
+}, {
+  prompt: "Hangi link daha şüpheli görünüyor?",
+  options: [{
+    label: "okulum.com",
+    correct: false
+  }, {
+    label: "bedava-elmas-hediye.xyz",
+    correct: true
+  }],
+  explainCorrect: "Yakaladın! 'bedava-hediye' sözleri tuzak işaretidir.",
+  explainWrong: "Bak: 'bedava-elmas-hediye.xyz' tuzak işaretleri taşıyor."
+}, {
+  prompt: "Boyama oyunu mikrofon izni istiyor. Ne yaparsın?",
+  options: [{
+    label: "Mantıklı, izin veririm",
+    correct: false
+  }, {
+    label: "Garip, büyüğüme sorarım",
+    correct: true
+  }],
+  explainCorrect: "Süper! Boyama oyununun mikrofona ihtiyacı yok.",
+  explainWrong: "Düşün: Boyama oyunu neden mikrofon istesin? Büyüğüne sor."
+}, {
+  prompt: "Biri oyunda sana kötü sözler yazıyor. İlk adım?",
+  options: [{
+    label: "Daha kötü cevap yazarım",
+    correct: false
+  }, {
+    label: "Dururum ve büyüğüme söylerim",
+    correct: true
+  }],
+  explainCorrect: "Harika! Durmak ve büyüğüne söylemek en güçlü adımdır.",
+  explainWrong: "Hatırla: Önce dur, sakin kal ve güvendiğin büyüğe söyle. Bu senin suçun değil."
+}, {
+  prompt: "Kötü mesajları ne yaparsın?",
+  options: [{
+    label: "Hemen silerim",
+    correct: false
+  }, {
+    label: "Saklarım / ekran görüntüsü alırım",
+    correct: true
+  }],
+  explainCorrect: "Doğru! Saklamak büyüğüne anlatmana yardım eder.",
+  explainWrong: "İpucu: Silmek yerine saklamak iyi olur, böylece büyüğüne gösterebilirsin."
+}, {
+  prompt: "'Ay peynirden yapılmıştır' bilgisini gördün.",
+  options: [{
+    label: "Gerçektir",
+    correct: false
+  }, {
+    label: "Kontrol etmek gerekir",
+    correct: true
+  }],
+  explainCorrect: "Süper! Şaşırtıcı bilgileri her zaman kontrol ederiz.",
+  explainWrong: "Bu bir efsane! Şaşırtıcı bilgileri kontrol etmek gerekir."
+}, {
+  prompt: "İnternette tuhaf bir şey gördün. En iyisi?",
+  options: [{
+    label: "Saklarım, kimseye söylemem",
+    correct: false
+  }, {
+    label: "Güvendiğim bir büyüğe söylerim",
+    correct: true
+  }],
+  explainCorrect: "Aferin kahraman! Büyüğüne söylemek seni güçlü ve güvende yapar.",
+  explainWrong: "Unutma: Tuhaf bir şey görünce büyüğüne söylemek en doğrusu."
+}];
 
 /* -------------------- localStorage YARDIMCILARI -------------------- */
 function loadProgress() {
@@ -499,71 +612,85 @@ function loadProgress() {
 function defaultProgress() {
   return {
     stars: 0,
-    badges: [],        // kazanılan rozet id'leri
-    completed: [],      // tamamlanan bölüm id'leri
+    badges: [],
+    // kazanılan rozet id'leri
+    completed: [],
+    // tamamlanan bölüm id'leri
     finalDone: false,
-    finalScore: 0,
+    finalScore: 0
   };
 }
 function saveProgress(p) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
-  } catch (e) { /* localStorage kapalıysa sessiz geç */ }
+  } catch (e) {/* localStorage kapalıysa sessiz geç */}
 }
 
 /* -------------------- ORTAK UI BİLEŞENLERİ -------------------- */
-function Stars({ count }) {
-  return (
-    <div className="flex items-center gap-1 font-bold text-amber-600" aria-label={count + " yıldız"}>
-      <span className="text-2xl">⭐</span>
-      <span className="text-xl">{count}</span>
-    </div>
-  );
+function Stars({
+  count
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-1 font-bold text-amber-600",
+    "aria-label": count + " yıldız"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "text-2xl"
+  }, "⭐"), /*#__PURE__*/React.createElement("span", {
+    className: "text-xl"
+  }, count));
 }
-
-function ProgressBar({ value, max }) {
-  const pct = max === 0 ? 0 : Math.round((value / max) * 100);
-  return (
-    <div className="w-full">
-      <div className="flex justify-between text-sm font-semibold text-slate-600 mb-1">
-        <span>İlerleme</span>
-        <span>{value} / {max} bölüm</span>
-      </div>
-      <div className="w-full h-5 bg-slate-200 rounded-full overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500" style={{ width: pct + "%" }}></div>
-      </div>
-    </div>
-  );
+function ProgressBar({
+  value,
+  max
+}) {
+  const pct = max === 0 ? 0 : Math.round(value / max * 100);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "w-full"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex justify-between text-sm font-semibold text-slate-600 mb-1"
+  }, /*#__PURE__*/React.createElement("span", null, "İlerleme"), /*#__PURE__*/React.createElement("span", null, value, " / ", max, " bölüm")), /*#__PURE__*/React.createElement("div", {
+    className: "w-full h-5 bg-slate-200 rounded-full overflow-hidden",
+    role: "progressbar",
+    "aria-valuenow": pct,
+    "aria-valuemin": 0,
+    "aria-valuemax": 100
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "h-full bg-gradient-to-r from-green-400 to-emerald-500 transition-all duration-500",
+    style: {
+      width: pct + "%"
+    }
+  })));
 }
-
-function BigButton({ onClick, children, className = "", ariaLabel }) {
-  return (
-    <button
-      onClick={onClick}
-      aria-label={ariaLabel}
-      className={"focus-ring select-none active:scale-95 transition-transform font-extrabold rounded-2xl shadow-lg px-6 py-4 text-lg " + className}
-    >
-      {children}
-    </button>
-  );
+function BigButton({
+  onClick,
+  children,
+  className = "",
+  ariaLabel
+}) {
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    "aria-label": ariaLabel,
+    className: "focus-ring select-none active:scale-95 transition-transform font-extrabold rounded-2xl shadow-lg px-6 py-4 text-lg " + className
+  }, children);
 }
 
 /* -------------------- QUIZ MOTORU (standart bölümler & final) -------------------- */
-function Quiz({ questions, onFinish, accent = "from-indigo-500 to-purple-600" }) {
+function Quiz({
+  questions,
+  onFinish,
+  accent = "from-indigo-500 to-purple-600"
+}) {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null); // seçilen option index
   const [score, setScore] = useState(0);
-
   const q = questions[idx];
   const answered = picked !== null;
   const isCorrect = answered && q.options[picked].correct;
-
   function choose(i) {
     if (answered) return;
     setPicked(i);
-    if (q.options[i].correct) setScore((s) => s + 1);
+    if (q.options[i].correct) setScore(s => s + 1);
   }
-
   function next() {
     if (idx + 1 < questions.length) {
       setIdx(idx + 1);
@@ -572,72 +699,54 @@ function Quiz({ questions, onFinish, accent = "from-indigo-500 to-purple-600" })
       onFinish(score, questions.length);
     }
   }
-
-  return (
-    <div className="animate-pop">
-      <div className="flex justify-between items-center mb-3 text-sm font-bold text-slate-500">
-        <span>Soru {idx + 1} / {questions.length}</span>
-        <span>⭐ {score}</span>
-      </div>
-
-      <div className={"rounded-3xl p-6 text-white shadow-lg bg-gradient-to-br " + accent}>
-        <p className="text-xl md:text-2xl font-extrabold leading-snug">{q.prompt}</p>
-      </div>
-
-      <div className="grid gap-3 mt-5">
-        {q.options.map((opt, i) => {
-          let style = "bg-white border-2 border-slate-200 hover:border-indigo-400 text-slate-800";
-          if (answered) {
-            if (opt.correct) style = "bg-green-100 border-2 border-green-500 text-green-800";
-            else if (i === picked) style = "bg-rose-100 border-2 border-rose-400 text-rose-800";
-            else style = "bg-white border-2 border-slate-200 text-slate-400";
-          }
-          return (
-            <button
-              key={i}
-              onClick={() => choose(i)}
-              disabled={answered}
-              className={"focus-ring text-left active:scale-[0.99] transition rounded-2xl px-5 py-4 text-lg font-bold shadow-sm " + style}
-            >
-              {answered && opt.correct ? "✅ " : answered && i === picked ? "↪️ " : ""}
-              {opt.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {answered && (
-        <div className={"animate-pop mt-5 rounded-2xl p-5 text-lg font-semibold " + (isCorrect ? "bg-green-50 text-green-800 border-2 border-green-200" : "bg-amber-50 text-amber-800 border-2 border-amber-200")}>
-          <div className="text-2xl mb-1">{isCorrect ? "🎉 Harika!" : "🤔 Güzel deneme!"}</div>
-          {isCorrect ? q.explainCorrect : q.explainWrong}
-        </div>
-      )}
-
-      {answered && (
-        <div className="mt-5 flex justify-end">
-          <BigButton onClick={next} className="bg-indigo-600 text-white">
-            {idx + 1 < questions.length ? "Sonraki ➜" : "Bitir 🏁"}
-          </BigButton>
-        </div>
-      )}
-    </div>
-  );
+  return /*#__PURE__*/React.createElement("div", {
+    className: "animate-pop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex justify-between items-center mb-3 text-sm font-bold text-slate-500"
+  }, /*#__PURE__*/React.createElement("span", null, "Soru ", idx + 1, " / ", questions.length), /*#__PURE__*/React.createElement("span", null, "⭐ ", score)), /*#__PURE__*/React.createElement("div", {
+    className: "rounded-3xl p-6 text-white shadow-lg bg-gradient-to-br " + accent
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-xl md:text-2xl font-extrabold leading-snug"
+  }, q.prompt)), /*#__PURE__*/React.createElement("div", {
+    className: "grid gap-3 mt-5"
+  }, q.options.map((opt, i) => {
+    let style = "bg-white border-2 border-slate-200 hover:border-indigo-400 text-slate-800";
+    if (answered) {
+      if (opt.correct) style = "bg-green-100 border-2 border-green-500 text-green-800";else if (i === picked) style = "bg-rose-100 border-2 border-rose-400 text-rose-800";else style = "bg-white border-2 border-slate-200 text-slate-400";
+    }
+    return /*#__PURE__*/React.createElement("button", {
+      key: i,
+      onClick: () => choose(i),
+      disabled: answered,
+      className: "focus-ring text-left active:scale-[0.99] transition rounded-2xl px-5 py-4 text-lg font-bold shadow-sm " + style
+    }, answered && opt.correct ? "✅ " : answered && i === picked ? "↪️ " : "", opt.label);
+  })), answered && /*#__PURE__*/React.createElement("div", {
+    className: "animate-pop mt-5 rounded-2xl p-5 text-lg font-semibold " + (isCorrect ? "bg-green-50 text-green-800 border-2 border-green-200" : "bg-amber-50 text-amber-800 border-2 border-amber-200")
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-2xl mb-1"
+  }, isCorrect ? "🎉 Harika!" : "🤔 Güzel deneme!"), isCorrect ? q.explainCorrect : q.explainWrong), answered && /*#__PURE__*/React.createElement("div", {
+    className: "mt-5 flex justify-end"
+  }, /*#__PURE__*/React.createElement(BigButton, {
+    onClick: next,
+    className: "bg-indigo-600 text-white"
+  }, idx + 1 < questions.length ? "Sonraki ➜" : "Bitir 🏁")));
 }
 
 /* -------------------- KİŞİSEL BİLGİ: SIRALAMA MİNİ OYUNU -------------------- */
-function SortGame({ section, onFinish }) {
+function SortGame({
+  section,
+  onFinish
+}) {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState(null);
   const [score, setScore] = useState(0);
-
   const card = section.cards[idx];
   const answered = picked !== null;
   const isCorrect = answered && picked === card.answer;
-
   function choose(key) {
     if (answered) return;
     setPicked(key);
-    if (key === card.answer) setScore((s) => s + 1);
+    if (key === card.answer) setScore(s => s + 1);
   }
   function next() {
     if (idx + 1 < section.cards.length) {
@@ -647,420 +756,484 @@ function SortGame({ section, onFinish }) {
       onFinish(score, section.cards.length);
     }
   }
-
-  return (
-    <div className="animate-pop">
-      <div className="flex justify-between items-center mb-3 text-sm font-bold text-slate-500">
-        <span>Kart {idx + 1} / {section.cards.length}</span>
-        <span>⭐ {score}</span>
-      </div>
-
-      <div className="rounded-3xl p-8 text-white shadow-lg bg-gradient-to-br from-emerald-400 to-teal-500 text-center">
-        <div className="text-6xl mb-3 animate-floaty">{card.emoji}</div>
-        <p className="text-2xl font-extrabold">{card.text}</p>
-        <p className="mt-2 text-emerald-50 font-semibold">{section.sortQuestion}</p>
-      </div>
-
-      <div className="grid gap-3 mt-5 md:grid-cols-2">
-        {section.options.map((opt) => {
-          let style = "bg-white border-2 border-slate-200 hover:border-emerald-400 text-slate-800";
-          if (answered) {
-            if (opt.key === card.answer) style = "bg-green-100 border-2 border-green-500 text-green-800";
-            else if (opt.key === picked) style = "bg-rose-100 border-2 border-rose-400 text-rose-800";
-            else style = "bg-white border-2 border-slate-200 text-slate-400";
-          }
-          return (
-            <button
-              key={opt.key}
-              onClick={() => choose(opt.key)}
-              disabled={answered}
-              className={"focus-ring active:scale-[0.99] transition rounded-2xl px-5 py-5 text-lg font-bold shadow-sm " + style}
-            >
-              <span className="text-2xl mr-2">{opt.emoji}</span>{opt.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {answered && (
-        <div className={"animate-pop mt-5 rounded-2xl p-5 text-lg font-semibold " + (isCorrect ? "bg-green-50 text-green-800 border-2 border-green-200" : "bg-amber-50 text-amber-800 border-2 border-amber-200")}>
-          <div className="text-2xl mb-1">{isCorrect ? "🎉 Harika!" : "🤔 Birlikte bakalım!"}</div>
-          {card.answer === "ask" ? section.explainAsk : section.explainOk}
-        </div>
-      )}
-
-      {answered && (
-        <div className="mt-5 flex justify-end">
-          <BigButton onClick={next} className="bg-emerald-600 text-white">
-            {idx + 1 < section.cards.length ? "Sonraki ➜" : "Bitir 🏁"}
-          </BigButton>
-        </div>
-      )}
-    </div>
-  );
+  return /*#__PURE__*/React.createElement("div", {
+    className: "animate-pop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex justify-between items-center mb-3 text-sm font-bold text-slate-500"
+  }, /*#__PURE__*/React.createElement("span", null, "Kart ", idx + 1, " / ", section.cards.length), /*#__PURE__*/React.createElement("span", null, "⭐ ", score)), /*#__PURE__*/React.createElement("div", {
+    className: "rounded-3xl p-8 text-white shadow-lg bg-gradient-to-br from-emerald-400 to-teal-500 text-center"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-6xl mb-3 animate-floaty"
+  }, card.emoji), /*#__PURE__*/React.createElement("p", {
+    className: "text-2xl font-extrabold"
+  }, card.text), /*#__PURE__*/React.createElement("p", {
+    className: "mt-2 text-emerald-50 font-semibold"
+  }, section.sortQuestion)), /*#__PURE__*/React.createElement("div", {
+    className: "grid gap-3 mt-5 md:grid-cols-2"
+  }, section.options.map(opt => {
+    let style = "bg-white border-2 border-slate-200 hover:border-emerald-400 text-slate-800";
+    if (answered) {
+      if (opt.key === card.answer) style = "bg-green-100 border-2 border-green-500 text-green-800";else if (opt.key === picked) style = "bg-rose-100 border-2 border-rose-400 text-rose-800";else style = "bg-white border-2 border-slate-200 text-slate-400";
+    }
+    return /*#__PURE__*/React.createElement("button", {
+      key: opt.key,
+      onClick: () => choose(opt.key),
+      disabled: answered,
+      className: "focus-ring active:scale-[0.99] transition rounded-2xl px-5 py-5 text-lg font-bold shadow-sm " + style
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "text-2xl mr-2"
+    }, opt.emoji), opt.label);
+  })), answered && /*#__PURE__*/React.createElement("div", {
+    className: "animate-pop mt-5 rounded-2xl p-5 text-lg font-semibold " + (isCorrect ? "bg-green-50 text-green-800 border-2 border-green-200" : "bg-amber-50 text-amber-800 border-2 border-amber-200")
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-2xl mb-1"
+  }, isCorrect ? "🎉 Harika!" : "🤔 Birlikte bakalım!"), card.answer === "ask" ? section.explainAsk : section.explainOk), answered && /*#__PURE__*/React.createElement("div", {
+    className: "mt-5 flex justify-end"
+  }, /*#__PURE__*/React.createElement(BigButton, {
+    onClick: next,
+    className: "bg-emerald-600 text-white"
+  }, idx + 1 < section.cards.length ? "Sonraki ➜" : "Bitir 🏁")));
 }
 
 /* -------------------- BÖLÜM SONUÇ EKRANI -------------------- */
-function SectionResult({ section, score, total, newBadge, onHome }) {
-  return (
-    <div className="animate-pop text-center">
-      <div className="text-7xl mb-3 animate-floaty">{section.badge.emoji}</div>
-      <h2 className="text-3xl font-extrabold text-slate-800">Bölüm Tamamlandı!</h2>
-      <p className="text-xl text-slate-600 mt-2">
-        {score} doğru cevap ile <span className="font-bold text-amber-600">{score} ⭐</span> kazandın!
-      </p>
-
-      {newBadge && (
-        <div className="mt-6 inline-block bg-gradient-to-br from-amber-100 to-yellow-200 border-2 border-amber-300 rounded-3xl px-8 py-5 shadow-lg">
-          <div className="text-sm font-bold text-amber-700 uppercase tracking-wide">Yeni Rozet!</div>
-          <div className="text-5xl my-1">{section.badge.emoji}</div>
-          <div className="text-xl font-extrabold text-amber-800">{section.badge.name}</div>
-        </div>
-      )}
-
-      <div className="mt-8">
-        <BigButton onClick={onHome} className="bg-indigo-600 text-white">🏠 Ana Menüye Dön</BigButton>
-      </div>
-    </div>
-  );
+function SectionResult({
+  section,
+  score,
+  total,
+  newBadge,
+  onHome
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "animate-pop text-center"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-7xl mb-3 animate-floaty"
+  }, section.badge.emoji), /*#__PURE__*/React.createElement("h2", {
+    className: "text-3xl font-extrabold text-slate-800"
+  }, "Bölüm Tamamlandı!"), /*#__PURE__*/React.createElement("p", {
+    className: "text-xl text-slate-600 mt-2"
+  }, score, " doğru cevap ile ", /*#__PURE__*/React.createElement("span", {
+    className: "font-bold text-amber-600"
+  }, score, " ⭐"), " kazandın!"), newBadge && /*#__PURE__*/React.createElement("div", {
+    className: "mt-6 inline-block bg-gradient-to-br from-amber-100 to-yellow-200 border-2 border-amber-300 rounded-3xl px-8 py-5 shadow-lg"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-sm font-bold text-amber-700 uppercase tracking-wide"
+  }, "Yeni Rozet!"), /*#__PURE__*/React.createElement("div", {
+    className: "text-5xl my-1"
+  }, section.badge.emoji), /*#__PURE__*/React.createElement("div", {
+    className: "text-xl font-extrabold text-amber-800"
+  }, section.badge.name)), /*#__PURE__*/React.createElement("div", {
+    className: "mt-8"
+  }, /*#__PURE__*/React.createElement(BigButton, {
+    onClick: onHome,
+    className: "bg-indigo-600 text-white"
+  }, "🏠 Ana Menüye Dön")));
 }
 
 /* -------------------- SERTİFİKA EKRANI -------------------- */
-function Certificate({ progress, onHome, onRestart }) {
+function Certificate({
+  progress,
+  onHome,
+  onRestart
+}) {
   // İsim opsiyonel ve SADECE ekranda gösterilir; kaydedilmez, gönderilmez.
   const [name, setName] = useState("");
   const today = new Date().toLocaleDateString("tr-TR");
-
-  return (
-    <div className="animate-pop">
-      <div className="rounded-3xl p-1 bg-gradient-to-br from-amber-300 via-yellow-200 to-amber-400 shadow-2xl">
-        <div className="rounded-3xl bg-white p-6 md:p-10 text-center border-4 border-dashed border-amber-300">
-          <div className="text-6xl mb-2 animate-floaty">🏅</div>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-amber-700">Siber Kahraman Sertifikası</h2>
-          <p className="text-slate-500 mt-2 font-semibold">Bu sertifika, güvenli internet kahramanlığını başaranlara verilir.</p>
-
-          <div className="my-6">
-            <div className="text-5xl font-extrabold text-indigo-700 min-h-[3rem] break-words">
-              {name.trim() ? name.trim() : "Siber Kahraman"}
-            </div>
-            <p className="text-slate-500 mt-1">unvanını kazandı! 🎉</p>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-3 my-6">
-            <div className="bg-amber-50 rounded-2xl px-5 py-3 border border-amber-200">
-              <div className="text-2xl font-extrabold text-amber-600">⭐ {progress.stars}</div>
-              <div className="text-xs font-bold text-slate-500">Yıldız</div>
-            </div>
-            <div className="bg-indigo-50 rounded-2xl px-5 py-3 border border-indigo-200">
-              <div className="text-2xl font-extrabold text-indigo-600">🏅 {progress.badges.length}</div>
-              <div className="text-xs font-bold text-slate-500">Rozet</div>
-            </div>
-            <div className="bg-green-50 rounded-2xl px-5 py-3 border border-green-200">
-              <div className="text-2xl font-extrabold text-green-600">📚 {progress.finalScore}/{FINAL_QUESTIONS.length}</div>
-              <div className="text-xs font-bold text-slate-500">Final</div>
-            </div>
-          </div>
-
-          <p className="text-slate-400 text-sm">Tarih: {today}</p>
-        </div>
-      </div>
-
-      <div className="mt-6 bg-white rounded-2xl p-5 shadow border border-slate-100">
-        <label htmlFor="cert-name" className="block font-bold text-slate-700 mb-2">
-          İstersen takma adını yazabilirsin (zorunlu değil):
-        </label>
-        <input
-          id="cert-name"
-          type="text"
-          value={name}
-          maxLength={20}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Örnek: Kaplan, Yıldız, Şimşek..."
-          className="focus-ring w-full rounded-xl border-2 border-slate-200 px-4 py-3 text-lg"
-        />
-        <p className="text-xs text-slate-400 mt-2">
-          🔒 Bu ad hiçbir yere kaydedilmez, internetten dışarı gönderilmez. Sadece bu ekranda görünür.
-        </p>
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-3 justify-center">
-        <BigButton onClick={onHome} className="bg-indigo-600 text-white">🏠 Ana Menü</BigButton>
-        <BigButton onClick={onRestart} className="bg-rose-100 text-rose-700">🔄 Baştan Başla</BigButton>
-      </div>
-    </div>
-  );
+  return /*#__PURE__*/React.createElement("div", {
+    className: "animate-pop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rounded-3xl p-1 bg-gradient-to-br from-amber-300 via-yellow-200 to-amber-400 shadow-2xl"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rounded-3xl bg-white p-6 md:p-10 text-center border-4 border-dashed border-amber-300"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-6xl mb-2 animate-floaty"
+  }, "🏅"), /*#__PURE__*/React.createElement("h2", {
+    className: "text-3xl md:text-4xl font-extrabold text-amber-700"
+  }, "Siber Kahraman Sertifikası"), /*#__PURE__*/React.createElement("p", {
+    className: "text-slate-500 mt-2 font-semibold"
+  }, "Bu sertifika, güvenli internet kahramanlığını başaranlara verilir."), /*#__PURE__*/React.createElement("div", {
+    className: "my-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-5xl font-extrabold text-indigo-700 min-h-[3rem] break-words"
+  }, name.trim() ? name.trim() : "Siber Kahraman"), /*#__PURE__*/React.createElement("p", {
+    className: "text-slate-500 mt-1"
+  }, "unvanını kazandı! 🎉")), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap justify-center gap-3 my-6"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-amber-50 rounded-2xl px-5 py-3 border border-amber-200"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-2xl font-extrabold text-amber-600"
+  }, "⭐ ", progress.stars), /*#__PURE__*/React.createElement("div", {
+    className: "text-xs font-bold text-slate-500"
+  }, "Yıldız")), /*#__PURE__*/React.createElement("div", {
+    className: "bg-indigo-50 rounded-2xl px-5 py-3 border border-indigo-200"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-2xl font-extrabold text-indigo-600"
+  }, "🏅 ", progress.badges.length), /*#__PURE__*/React.createElement("div", {
+    className: "text-xs font-bold text-slate-500"
+  }, "Rozet")), /*#__PURE__*/React.createElement("div", {
+    className: "bg-green-50 rounded-2xl px-5 py-3 border border-green-200"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-2xl font-extrabold text-green-600"
+  }, "📚 ", progress.finalScore, "/", FINAL_QUESTIONS.length), /*#__PURE__*/React.createElement("div", {
+    className: "text-xs font-bold text-slate-500"
+  }, "Final"))), /*#__PURE__*/React.createElement("p", {
+    className: "text-slate-400 text-sm"
+  }, "Tarih: ", today))), /*#__PURE__*/React.createElement("div", {
+    className: "mt-6 bg-white rounded-2xl p-5 shadow border border-slate-100"
+  }, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "cert-name",
+    className: "block font-bold text-slate-700 mb-2"
+  }, "İstersen takma adını yazabilirsin (zorunlu değil):"), /*#__PURE__*/React.createElement("input", {
+    id: "cert-name",
+    type: "text",
+    value: name,
+    maxLength: 20,
+    onChange: e => setName(e.target.value),
+    placeholder: "Örnek: Kaplan, Yıldız, Şimşek...",
+    className: "focus-ring w-full rounded-xl border-2 border-slate-200 px-4 py-3 text-lg"
+  }), /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-slate-400 mt-2"
+  }, "🔒 Bu ad hiçbir yere kaydedilmez, internetten dışarı gönderilmez. Sadece bu ekranda görünür.")), /*#__PURE__*/React.createElement("div", {
+    className: "mt-6 flex flex-wrap gap-3 justify-center"
+  }, /*#__PURE__*/React.createElement(BigButton, {
+    onClick: onHome,
+    className: "bg-indigo-600 text-white"
+  }, "🏠 Ana Menü"), /*#__PURE__*/React.createElement(BigButton, {
+    onClick: onRestart,
+    className: "bg-rose-100 text-rose-700"
+  }, "🔄 Baştan Başla")));
 }
 
 /* -------------------- BÜYÜKLERE NOTLAR -------------------- */
-function ParentNotes({ onHome }) {
-  const items = [
-    {
-      q: "Bu uygulamanın amacı nedir?",
-      a: "7-10 yaş çocuklara internet ve bilgi güvenliğini korkutmadan, oyunlaştırılmış mini görevlerle öğretmektir. Güçlü şifre, kişisel bilgi, şüpheli mesaj ve link, uygulama izinleri, siber zorbalık ve bilginin doğruluğu gibi konuları kapsar.",
-    },
-    {
-      q: "Çocukla nasıl konuşmalıyım?",
-      a: "Suçlayıcı olmadan, merak uyandırarak konuşun. 'Bunu yapma' yerine 'Böyle yaparsan daha güvende olursun' yaklaşımı kullanın. Çocuğun anlattıklarını sakin karşılayın; böylece tuhaf bir durumda size gelmekten çekinmez.",
-    },
-    {
-      q: "Şüpheli bir durumda çocuğa nasıl yaklaşmalıyım?",
-      a: "Önce sakin kalın ve çocuğun suçlu hissetmemesini sağlayın. 'İyi ki bana söyledin' deyin. Mesaj/ekran görüntüsünü birlikte inceleyin, gerekirse engelle ve bildir özelliklerini birlikte kullanın.",
-    },
-    {
-      q: "Çocuğu korkutmadan güvenlik nasıl öğretilir?",
-      a: "Küçük, somut örnekler ve oyunlarla. Karanlık siber suç anlatımları yerine 'kahraman olma' temasını kullanın. Doğru davranışı övün, yanlışta 'bir daha deneyelim' deyin.",
-    },
-    {
-      q: "Veri ve mahremiyet (KVKK) açısından durum nedir?",
-      a: "Bu uygulama hiçbir kişisel veri toplamaz. Gerçek isim, adres, okul, telefon, fotoğraf veya konum istenmez. İlerleme yalnızca cihazın tarayıcısında (localStorage) saklanır; hiçbir veri sunucuya gönderilmez, reklam ve takip kodu yoktur.",
-    },
-    {
-      q: "Evde pekiştirmek için ipuçları",
-      a: "• Şifreleri birlikte oluşturun (uzun ve karışık).\n• Yeni uygulamaların izinlerine birlikte bakın.\n• 'Tuhaf bir şey görürsen bana söyle' kuralını tekrar edin.\n• İnternette gördüğü şaşırtıcı bilgileri birlikte sorgulayın.",
-    },
-  ];
-
-  return (
-    <div className="animate-pop">
-      <div className="rounded-3xl p-6 text-white shadow-lg bg-gradient-to-br from-slate-700 to-slate-900">
-        <h2 className="text-2xl md:text-3xl font-extrabold">👨‍👩‍👧 Büyüklere Notlar</h2>
-        <p className="text-slate-200 mt-1">Ebeveyn ve öğretmenler için kısa rehber.</p>
-      </div>
-
-      <div className="grid gap-4 mt-5">
-        {items.map((it, i) => (
-          <div key={i} className="bg-white rounded-2xl p-5 shadow border border-slate-100">
-            <h3 className="font-extrabold text-slate-800 text-lg">{it.q}</h3>
-            <p className="text-slate-600 mt-2 whitespace-pre-line leading-relaxed">{it.a}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-6">
-        <BigButton onClick={onHome} className="bg-indigo-600 text-white">🏠 Ana Menüye Dön</BigButton>
-      </div>
-    </div>
-  );
+function ParentNotes({
+  onHome
+}) {
+  const items = [{
+    q: "Bu uygulamanın amacı nedir?",
+    a: "7-10 yaş çocuklara internet ve bilgi güvenliğini korkutmadan, oyunlaştırılmış mini görevlerle öğretmektir. Güçlü şifre, kişisel bilgi, şüpheli mesaj ve link, uygulama izinleri, siber zorbalık ve bilginin doğruluğu gibi konuları kapsar."
+  }, {
+    q: "Çocukla nasıl konuşmalıyım?",
+    a: "Suçlayıcı olmadan, merak uyandırarak konuşun. 'Bunu yapma' yerine 'Böyle yaparsan daha güvende olursun' yaklaşımı kullanın. Çocuğun anlattıklarını sakin karşılayın; böylece tuhaf bir durumda size gelmekten çekinmez."
+  }, {
+    q: "Şüpheli bir durumda çocuğa nasıl yaklaşmalıyım?",
+    a: "Önce sakin kalın ve çocuğun suçlu hissetmemesini sağlayın. 'İyi ki bana söyledin' deyin. Mesaj/ekran görüntüsünü birlikte inceleyin, gerekirse engelle ve bildir özelliklerini birlikte kullanın."
+  }, {
+    q: "Çocuğu korkutmadan güvenlik nasıl öğretilir?",
+    a: "Küçük, somut örnekler ve oyunlarla. Karanlık siber suç anlatımları yerine 'kahraman olma' temasını kullanın. Doğru davranışı övün, yanlışta 'bir daha deneyelim' deyin."
+  }, {
+    q: "Veri ve mahremiyet (KVKK) açısından durum nedir?",
+    a: "Bu uygulama hiçbir kişisel veri toplamaz. Gerçek isim, adres, okul, telefon, fotoğraf veya konum istenmez. İlerleme yalnızca cihazın tarayıcısında (localStorage) saklanır; hiçbir veri sunucuya gönderilmez, reklam ve takip kodu yoktur."
+  }, {
+    q: "Evde pekiştirmek için ipuçları",
+    a: "• Şifreleri birlikte oluşturun (uzun ve karışık).\n• Yeni uygulamaların izinlerine birlikte bakın.\n• 'Tuhaf bir şey görürsen bana söyle' kuralını tekrar edin.\n• İnternette gördüğü şaşırtıcı bilgileri birlikte sorgulayın."
+  }];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "animate-pop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rounded-3xl p-6 text-white shadow-lg bg-gradient-to-br from-slate-700 to-slate-900"
+  }, /*#__PURE__*/React.createElement("h2", {
+    className: "text-2xl md:text-3xl font-extrabold"
+  }, "👨‍👩‍👧 Büyüklere Notlar"), /*#__PURE__*/React.createElement("p", {
+    className: "text-slate-200 mt-1"
+  }, "Ebeveyn ve öğretmenler için kısa rehber.")), /*#__PURE__*/React.createElement("div", {
+    className: "grid gap-4 mt-5"
+  }, items.map((it, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "bg-white rounded-2xl p-5 shadow border border-slate-100"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "font-extrabold text-slate-800 text-lg"
+  }, it.q), /*#__PURE__*/React.createElement("p", {
+    className: "text-slate-600 mt-2 whitespace-pre-line leading-relaxed"
+  }, it.a)))), /*#__PURE__*/React.createElement("div", {
+    className: "mt-6"
+  }, /*#__PURE__*/React.createElement(BigButton, {
+    onClick: onHome,
+    className: "bg-indigo-600 text-white"
+  }, "🏠 Ana Menüye Dön")));
 }
 
 /* -------------------- ROZET ALANI -------------------- */
-function BadgeShelf({ progress }) {
-  const allBadges = SECTIONS.map((s) => s.badge);
-  return (
-    <div className="bg-white rounded-2xl p-5 shadow border border-slate-100">
-      <h3 className="font-extrabold text-slate-800 text-lg mb-3">🏅 Rozetlerim</h3>
-      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-        {allBadges.map((b) => {
-          const earned = progress.badges.includes(b.id);
-          return (
-            <div
-              key={b.id}
-              className={"rounded-2xl p-3 text-center border-2 " + (earned ? "bg-amber-50 border-amber-300" : "bg-slate-50 border-slate-200 opacity-50")}
-              title={b.name}
-            >
-              <div className="text-3xl">{earned ? b.emoji : "🔒"}</div>
-              <div className="text-[11px] font-bold text-slate-600 mt-1 leading-tight">{b.name}</div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
+function BadgeShelf({
+  progress
+}) {
+  const allBadges = SECTIONS.map(s => s.badge);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "bg-white rounded-2xl p-5 shadow border border-slate-100"
+  }, /*#__PURE__*/React.createElement("h3", {
+    className: "font-extrabold text-slate-800 text-lg mb-3"
+  }, "🏅 Rozetlerim"), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-3 sm:grid-cols-4 gap-3"
+  }, allBadges.map(b => {
+    const earned = progress.badges.includes(b.id);
+    return /*#__PURE__*/React.createElement("div", {
+      key: b.id,
+      className: "rounded-2xl p-3 text-center border-2 " + (earned ? "bg-amber-50 border-amber-300" : "bg-slate-50 border-slate-200 opacity-50"),
+      title: b.name
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-3xl"
+    }, earned ? b.emoji : "🔒"), /*#__PURE__*/React.createElement("div", {
+      className: "text-[11px] font-bold text-slate-600 mt-1 leading-tight"
+    }, b.name));
+  })));
 }
 
 /* -------------------- ANA MENÜ -------------------- */
-function Home({ progress, onOpenSection, onOpenFinal, onOpenParents, onRestart }) {
+function Home({
+  progress,
+  onOpenSection,
+  onOpenFinal,
+  onOpenParents,
+  onRestart
+}) {
   const completedCount = progress.completed.length;
   const allDone = completedCount === SECTIONS.length;
-
-  return (
-    <div className="animate-pop">
-      <div className="rounded-3xl p-6 md:p-8 text-white shadow-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 text-center">
-        <div className="text-6xl mb-2 animate-floaty">🦸</div>
-        <h1 className="text-3xl md:text-4xl font-extrabold">Siber Kahraman Akademisi</h1>
-        <p className="text-indigo-100 mt-2 font-semibold">Güvenli internetin kahramanı sensin! Bölümleri tamamla, yıldız ve rozet topla.</p>
-        <div className="flex justify-center gap-4 mt-4">
-          <div className="bg-white/20 rounded-2xl px-4 py-2"><Stars count={progress.stars} /></div>
-          <div className="bg-white/20 rounded-2xl px-4 py-2 flex items-center gap-1 font-bold">🏅 {progress.badges.length}</div>
-        </div>
-      </div>
-
-      <div className="mt-5">
-        <ProgressBar value={completedCount} max={SECTIONS.length} />
-      </div>
-
-      <div className="grid gap-4 mt-6 sm:grid-cols-2">
-        {SECTIONS.map((s, i) => {
-          const done = progress.completed.includes(s.id);
-          return (
-            <button
-              key={s.id}
-              onClick={() => onOpenSection(s.id)}
-              className={"focus-ring text-left active:scale-[0.98] transition rounded-3xl p-5 shadow-lg text-white bg-gradient-to-br " + s.color}
-            >
-              <div className="flex items-start justify-between">
-                <div className="text-4xl">{s.emoji}</div>
-                {done && <span className="bg-white/30 rounded-full px-3 py-1 text-sm font-bold">✅ Bitti</span>}
-              </div>
-              <div className="mt-3 text-xs font-bold opacity-90">BÖLÜM {i + 1}</div>
-              <div className="text-xl font-extrabold leading-tight">{s.title}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* FINAL */}
-      <button
-        onClick={onOpenFinal}
-        disabled={!allDone}
-        className={"focus-ring w-full mt-5 active:scale-[0.99] transition rounded-3xl p-6 shadow-lg text-center font-extrabold text-white " + (allDone ? "bg-gradient-to-br from-amber-500 to-orange-600" : "bg-slate-300 cursor-not-allowed")}
-      >
-        <div className="text-4xl mb-1">{allDone ? "🏆" : "🔒"}</div>
-        <div className="text-2xl">Final Görevi</div>
-        <div className="text-sm font-semibold opacity-90 mt-1">
-          {allDone ? "Tüm bölümler bitti! Sertifikanı kazanmaya hazır mısın?" : "Önce tüm bölümleri tamamla, sonra burası açılacak."}
-          {progress.finalDone && " (Tamamlandı ✅)"}
-        </div>
-      </button>
-
-      <div className="mt-6">
-        <BadgeShelf progress={progress} />
-      </div>
-
-      <div className="mt-6 flex flex-wrap gap-3 justify-center">
-        <BigButton onClick={onOpenParents} className="bg-slate-800 text-white">👨‍👩‍👧 Büyüklere Notlar</BigButton>
-        <BigButton onClick={onRestart} className="bg-rose-100 text-rose-700" ariaLabel="İlerlemeyi sıfırla ve baştan başla">🔄 Baştan Başla</BigButton>
-      </div>
-
-      <p className="text-center text-xs text-slate-400 mt-6 leading-relaxed">
-        🔒 Bu uygulama hiçbir kişisel bilgi toplamaz. İlerlemen yalnızca bu cihazda saklanır.<br/>
-        Reklam yok • Takip yok • Veri dışarı gönderilmez.
-      </p>
-    </div>
-  );
+  return /*#__PURE__*/React.createElement("div", {
+    className: "animate-pop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rounded-3xl p-6 md:p-8 text-white shadow-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 text-center"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-6xl mb-2 animate-floaty"
+  }, "🦸"), /*#__PURE__*/React.createElement("h1", {
+    className: "text-3xl md:text-4xl font-extrabold"
+  }, "Siber Kahraman Akademisi"), /*#__PURE__*/React.createElement("p", {
+    className: "text-indigo-100 mt-2 font-semibold"
+  }, "Güvenli internetin kahramanı sensin! Bölümleri tamamla, yıldız ve rozet topla."), /*#__PURE__*/React.createElement("div", {
+    className: "flex justify-center gap-4 mt-4"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bg-white/20 rounded-2xl px-4 py-2"
+  }, /*#__PURE__*/React.createElement(Stars, {
+    count: progress.stars
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "bg-white/20 rounded-2xl px-4 py-2 flex items-center gap-1 font-bold"
+  }, "🏅 ", progress.badges.length))), /*#__PURE__*/React.createElement("div", {
+    className: "mt-5"
+  }, /*#__PURE__*/React.createElement(ProgressBar, {
+    value: completedCount,
+    max: SECTIONS.length
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "grid gap-4 mt-6 sm:grid-cols-2"
+  }, SECTIONS.map((s, i) => {
+    const done = progress.completed.includes(s.id);
+    return /*#__PURE__*/React.createElement("button", {
+      key: s.id,
+      onClick: () => onOpenSection(s.id),
+      className: "focus-ring text-left active:scale-[0.98] transition rounded-3xl p-5 shadow-lg text-white bg-gradient-to-br " + s.color
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex items-start justify-between"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-4xl"
+    }, s.emoji), done && /*#__PURE__*/React.createElement("span", {
+      className: "bg-white/30 rounded-full px-3 py-1 text-sm font-bold"
+    }, "✅ Bitti")), /*#__PURE__*/React.createElement("div", {
+      className: "mt-3 text-xs font-bold opacity-90"
+    }, "BÖLÜM ", i + 1), /*#__PURE__*/React.createElement("div", {
+      className: "text-xl font-extrabold leading-tight"
+    }, s.title));
+  })), /*#__PURE__*/React.createElement("button", {
+    onClick: onOpenFinal,
+    disabled: !allDone,
+    className: "focus-ring w-full mt-5 active:scale-[0.99] transition rounded-3xl p-6 shadow-lg text-center font-extrabold text-white " + (allDone ? "bg-gradient-to-br from-amber-500 to-orange-600" : "bg-slate-300 cursor-not-allowed")
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-4xl mb-1"
+  }, allDone ? "🏆" : "🔒"), /*#__PURE__*/React.createElement("div", {
+    className: "text-2xl"
+  }, "Final Görevi"), /*#__PURE__*/React.createElement("div", {
+    className: "text-sm font-semibold opacity-90 mt-1"
+  }, allDone ? "Tüm bölümler bitti! Sertifikanı kazanmaya hazır mısın?" : "Önce tüm bölümleri tamamla, sonra burası açılacak.", progress.finalDone && " (Tamamlandı ✅)")), /*#__PURE__*/React.createElement("div", {
+    className: "mt-6"
+  }, /*#__PURE__*/React.createElement(BadgeShelf, {
+    progress: progress
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "mt-6 flex flex-wrap gap-3 justify-center"
+  }, /*#__PURE__*/React.createElement(BigButton, {
+    onClick: onOpenParents,
+    className: "bg-slate-800 text-white"
+  }, "👨‍👩‍👧 Büyüklere Notlar"), /*#__PURE__*/React.createElement(BigButton, {
+    onClick: onRestart,
+    className: "bg-rose-100 text-rose-700",
+    ariaLabel: "İlerlemeyi sıfırla ve baştan başla"
+  }, "🔄 Baştan Başla")), /*#__PURE__*/React.createElement("p", {
+    className: "text-center text-xs text-slate-400 mt-6 leading-relaxed"
+  }, "🔒 Bu uygulama hiçbir kişisel bilgi toplamaz. İlerlemen yalnızca bu cihazda saklanır.", /*#__PURE__*/React.createElement("br", null), "Reklam yok • Takip yok • Veri dışarı gönderilmez."));
 }
 
 /* -------------------- BÖLÜM AKIŞI (intro → oyun → sonuç) -------------------- */
-function SectionFlow({ section, onComplete, onHome }) {
+function SectionFlow({
+  section,
+  onComplete,
+  onHome
+}) {
   const [stage, setStage] = useState("intro"); // intro | play | result
-  const [result, setResult] = useState({ score: 0, total: 0 });
+  const [result, setResult] = useState({
+    score: 0,
+    total: 0
+  });
   const [newBadge, setNewBadge] = useState(false);
-
   function handleFinish(score, total) {
-    setResult({ score, total });
+    setResult({
+      score,
+      total
+    });
     const earned = onComplete(section, score); // App'e bildir; yeni rozet mi?
     setNewBadge(earned);
     setStage("result");
   }
-
   if (stage === "intro") {
-    return (
-      <div className="animate-pop">
-        <div className={"rounded-3xl p-6 md:p-8 text-white shadow-lg bg-gradient-to-br " + section.color}>
-          <div className="text-6xl mb-2 animate-floaty">{section.emoji}</div>
-          <h2 className="text-2xl md:text-3xl font-extrabold">{section.title}</h2>
-        </div>
-        <div className="bg-white rounded-3xl p-6 mt-5 shadow border border-slate-100">
-          <p className="text-lg text-slate-700 leading-relaxed">{section.intro}</p>
-        </div>
-        <div className="mt-6 flex flex-wrap gap-3 justify-between">
-          <BigButton onClick={onHome} className="bg-slate-100 text-slate-700">⬅️ Geri</BigButton>
-          <BigButton onClick={() => setStage("play")} className="bg-indigo-600 text-white">Hadi Başlayalım! ▶️</BigButton>
-        </div>
-      </div>
-    );
+    return /*#__PURE__*/React.createElement("div", {
+      className: "animate-pop"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "rounded-3xl p-6 md:p-8 text-white shadow-lg bg-gradient-to-br " + section.color
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-6xl mb-2 animate-floaty"
+    }, section.emoji), /*#__PURE__*/React.createElement("h2", {
+      className: "text-2xl md:text-3xl font-extrabold"
+    }, section.title)), /*#__PURE__*/React.createElement("div", {
+      className: "bg-white rounded-3xl p-6 mt-5 shadow border border-slate-100"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "text-lg text-slate-700 leading-relaxed"
+    }, section.intro)), /*#__PURE__*/React.createElement("div", {
+      className: "mt-6 flex flex-wrap gap-3 justify-between"
+    }, /*#__PURE__*/React.createElement(BigButton, {
+      onClick: onHome,
+      className: "bg-slate-100 text-slate-700"
+    }, "⬅️ Geri"), /*#__PURE__*/React.createElement(BigButton, {
+      onClick: () => setStage("play"),
+      className: "bg-indigo-600 text-white"
+    }, "Hadi Başlayalım! ▶️")));
   }
-
   if (stage === "play") {
     if (section.type === "sort") {
-      return <SortGame section={section} onFinish={handleFinish} />;
+      return /*#__PURE__*/React.createElement(SortGame, {
+        section: section,
+        onFinish: handleFinish
+      });
     }
-    return <Quiz questions={section.questions} onFinish={handleFinish} accent={section.color} />;
+    return /*#__PURE__*/React.createElement(Quiz, {
+      questions: section.questions,
+      onFinish: handleFinish,
+      accent: section.color
+    });
   }
-
-  return (
-    <SectionResult
-      section={section}
-      score={result.score}
-      total={result.total}
-      newBadge={newBadge}
-      onHome={onHome}
-    />
-  );
+  return /*#__PURE__*/React.createElement(SectionResult, {
+    section: section,
+    score: result.score,
+    total: result.total,
+    newBadge: newBadge,
+    onHome: onHome
+  });
 }
 
 /* -------------------- FINAL AKIŞI -------------------- */
-function FinalFlow({ onComplete, onHome, onCertificate }) {
+function FinalFlow({
+  onComplete,
+  onHome,
+  onCertificate
+}) {
   const [stage, setStage] = useState("intro");
-  const [result, setResult] = useState({ score: 0, total: 0 });
-
+  const [result, setResult] = useState({
+    score: 0,
+    total: 0
+  });
   function handleFinish(score, total) {
-    setResult({ score, total });
+    setResult({
+      score,
+      total
+    });
     onComplete(score, total);
     setStage("result");
   }
-
   if (stage === "intro") {
-    return (
-      <div className="animate-pop text-center">
-        <div className="rounded-3xl p-8 text-white shadow-lg bg-gradient-to-br from-amber-500 to-orange-600">
-          <div className="text-6xl mb-2 animate-floaty">🏆</div>
-          <h2 className="text-3xl font-extrabold">Final Görevi</h2>
-          <p className="text-amber-50 mt-2 font-semibold">10 soru seni bekliyor. Öğrendiğin her şeyi göster, gerçek bir Siber Kahraman ol!</p>
-        </div>
-        <div className="mt-6 flex flex-wrap gap-3 justify-center">
-          <BigButton onClick={onHome} className="bg-slate-100 text-slate-700">⬅️ Geri</BigButton>
-          <BigButton onClick={() => setStage("play")} className="bg-amber-600 text-white">Göreve Başla! ▶️</BigButton>
-        </div>
-      </div>
-    );
+    return /*#__PURE__*/React.createElement("div", {
+      className: "animate-pop text-center"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "rounded-3xl p-8 text-white shadow-lg bg-gradient-to-br from-amber-500 to-orange-600"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "text-6xl mb-2 animate-floaty"
+    }, "🏆"), /*#__PURE__*/React.createElement("h2", {
+      className: "text-3xl font-extrabold"
+    }, "Final Görevi"), /*#__PURE__*/React.createElement("p", {
+      className: "text-amber-50 mt-2 font-semibold"
+    }, "10 soru seni bekliyor. Öğrendiğin her şeyi göster, gerçek bir Siber Kahraman ol!")), /*#__PURE__*/React.createElement("div", {
+      className: "mt-6 flex flex-wrap gap-3 justify-center"
+    }, /*#__PURE__*/React.createElement(BigButton, {
+      onClick: onHome,
+      className: "bg-slate-100 text-slate-700"
+    }, "⬅️ Geri"), /*#__PURE__*/React.createElement(BigButton, {
+      onClick: () => setStage("play"),
+      className: "bg-amber-600 text-white"
+    }, "Göreve Başla! ▶️")));
   }
-
   if (stage === "play") {
-    return <Quiz questions={FINAL_QUESTIONS} onFinish={handleFinish} accent="from-amber-500 to-orange-600" />;
+    return /*#__PURE__*/React.createElement(Quiz, {
+      questions: FINAL_QUESTIONS,
+      onFinish: handleFinish,
+      accent: "from-amber-500 to-orange-600"
+    });
   }
 
   // result
-  return (
-    <div className="animate-pop text-center">
-      <div className="text-7xl mb-3 animate-floaty">🎉</div>
-      <h2 className="text-3xl font-extrabold text-slate-800">Final Tamamlandı!</h2>
-      <p className="text-xl text-slate-600 mt-2">
-        {result.score} / {result.total} doğru! Sen artık bir <span className="font-bold text-amber-600">Siber Kahraman</span>'sın.
-      </p>
-      <div className="mt-8 flex flex-wrap gap-3 justify-center">
-        <BigButton onClick={onCertificate} className="bg-amber-500 text-white">🏅 Sertifikamı Gör</BigButton>
-        <BigButton onClick={onHome} className="bg-indigo-600 text-white">🏠 Ana Menü</BigButton>
-      </div>
-    </div>
-  );
+  return /*#__PURE__*/React.createElement("div", {
+    className: "animate-pop text-center"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-7xl mb-3 animate-floaty"
+  }, "🎉"), /*#__PURE__*/React.createElement("h2", {
+    className: "text-3xl font-extrabold text-slate-800"
+  }, "Final Tamamlandı!"), /*#__PURE__*/React.createElement("p", {
+    className: "text-xl text-slate-600 mt-2"
+  }, result.score, " / ", result.total, " doğru! Sen artık bir ", /*#__PURE__*/React.createElement("span", {
+    className: "font-bold text-amber-600"
+  }, "Siber Kahraman"), "'sın."), /*#__PURE__*/React.createElement("div", {
+    className: "mt-8 flex flex-wrap gap-3 justify-center"
+  }, /*#__PURE__*/React.createElement(BigButton, {
+    onClick: onCertificate,
+    className: "bg-amber-500 text-white"
+  }, "🏅 Sertifikamı Gör"), /*#__PURE__*/React.createElement(BigButton, {
+    onClick: onHome,
+    className: "bg-indigo-600 text-white"
+  }, "🏠 Ana Menü")));
 }
 
 /* -------------------- ANA UYGULAMA -------------------- */
 function App() {
   const [progress, setProgress] = useState(() => loadProgress() || defaultProgress());
-  const [view, setView] = useState({ name: "home" }); // {name:'home'|'section'|'final'|'parents'|'certificate', sectionId?}
+  const [view, setView] = useState({
+    name: "home"
+  }); // {name:'home'|'section'|'final'|'parents'|'certificate', sectionId?}
 
-  useEffect(() => { saveProgress(progress); }, [progress]);
-
-  function goHome() { setView({ name: "home" }); window.scrollTo(0, 0); }
+  useEffect(() => {
+    saveProgress(progress);
+  }, [progress]);
+  function goHome() {
+    setView({
+      name: "home"
+    });
+    window.scrollTo(0, 0);
+  }
 
   // Bölüm tamamlandığında: yıldız ekle, rozet ver, tamamlandı işaretle. Yeni rozet kazanıldıysa true döner.
   function completeSection(section, score) {
     let earnedNew = false;
-    setProgress((p) => {
+    setProgress(p => {
       const badges = p.badges.includes(section.badge.id) ? p.badges : [...p.badges, section.badge.id];
       earnedNew = !p.badges.includes(section.badge.id);
       const completed = p.completed.includes(section.id) ? p.completed : [...p.completed, section.id];
-      return { ...p, stars: p.stars + score, badges, completed };
+      return {
+        ...p,
+        stars: p.stars + score,
+        badges,
+        completed
+      };
     });
     return earnedNew;
   }
-
   function completeFinal(score, total) {
-    setProgress((p) => ({ ...p, finalDone: true, finalScore: score, stars: p.stars + score }));
+    setProgress(p => ({
+      ...p,
+      finalDone: true,
+      finalScore: score,
+      stars: p.stars + score
+    }));
   }
-
   function restart() {
     const ok = window.confirm("İlerlemen sıfırlanacak ve baştan başlayacaksın. Emin misin?");
     if (!ok) return;
@@ -1069,46 +1242,68 @@ function App() {
     saveProgress(fresh);
     goHome();
   }
-
   let content;
   if (view.name === "home") {
-    content = (
-      <Home
-        progress={progress}
-        onOpenSection={(id) => { setView({ name: "section", sectionId: id }); window.scrollTo(0, 0); }}
-        onOpenFinal={() => { setView({ name: "final" }); window.scrollTo(0, 0); }}
-        onOpenParents={() => { setView({ name: "parents" }); window.scrollTo(0, 0); }}
-        onRestart={restart}
-      />
-    );
+    content = /*#__PURE__*/React.createElement(Home, {
+      progress: progress,
+      onOpenSection: id => {
+        setView({
+          name: "section",
+          sectionId: id
+        });
+        window.scrollTo(0, 0);
+      },
+      onOpenFinal: () => {
+        setView({
+          name: "final"
+        });
+        window.scrollTo(0, 0);
+      },
+      onOpenParents: () => {
+        setView({
+          name: "parents"
+        });
+        window.scrollTo(0, 0);
+      },
+      onRestart: restart
+    });
   } else if (view.name === "section") {
-    const section = SECTIONS.find((s) => s.id === view.sectionId);
-    content = <SectionFlow section={section} onComplete={completeSection} onHome={goHome} />;
+    const section = SECTIONS.find(s => s.id === view.sectionId);
+    content = /*#__PURE__*/React.createElement(SectionFlow, {
+      section: section,
+      onComplete: completeSection,
+      onHome: goHome
+    });
   } else if (view.name === "final") {
-    content = (
-      <FinalFlow
-        onComplete={completeFinal}
-        onHome={goHome}
-        onCertificate={() => { setView({ name: "certificate" }); window.scrollTo(0, 0); }}
-      />
-    );
+    content = /*#__PURE__*/React.createElement(FinalFlow, {
+      onComplete: completeFinal,
+      onHome: goHome,
+      onCertificate: () => {
+        setView({
+          name: "certificate"
+        });
+        window.scrollTo(0, 0);
+      }
+    });
   } else if (view.name === "certificate") {
-    content = <Certificate progress={progress} onHome={goHome} onRestart={restart} />;
+    content = /*#__PURE__*/React.createElement(Certificate, {
+      progress: progress,
+      onHome: goHome,
+      onRestart: restart
+    });
   } else if (view.name === "parents") {
-    content = <ParentNotes onHome={goHome} />;
+    content = /*#__PURE__*/React.createElement(ParentNotes, {
+      onHome: goHome
+    });
   }
-
-  return (
-    <div className="min-h-full bg-gradient-to-b from-sky-100 via-indigo-50 to-purple-100">
-      <div className="max-w-2xl mx-auto px-4 py-6 md:py-10">
-        {content}
-      </div>
-    </div>
-  );
+  return /*#__PURE__*/React.createElement("div", {
+    className: "min-h-full bg-gradient-to-b from-sky-100 via-indigo-50 to-purple-100"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "max-w-2xl mx-auto px-4 py-6 md:py-10"
+  }, content));
 }
-
 const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(<App />);
-  </script>
+root.render(/*#__PURE__*/React.createElement(App, null));
+</script>
 </body>
 </html>
